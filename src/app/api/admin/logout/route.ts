@@ -5,6 +5,7 @@ import {
   revokeSessionToken,
   verifyCsrfRequest,
 } from '@/lib/auth';
+import { extractBearerToken } from '@/lib/jwt';
 import { apiError } from '@/lib/apiHelpers';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +15,9 @@ export async function POST(req: NextRequest) {
     return apiError('Invalid request origin.', 403);
   }
 
-  const currentToken = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  const currentToken =
+    req.cookies.get(ADMIN_COOKIE_NAME)?.value ||
+    extractBearerToken(req.headers.get('authorization'));
   revokeSessionToken(currentToken);
 
   const response = NextResponse.json(

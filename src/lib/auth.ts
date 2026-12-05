@@ -1,23 +1,25 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import connectDB, { isDbConnected } from './db';
 import AdminConfigModel from '@/models/AdminConfig';
+import {
+  ADMIN_COOKIE_NAME,
+  AdminJwtPayload,
+  LEGACY_ADMIN_COOKIE_NAMES,
+  extractBearerToken,
+  signAdminJwt,
+  verifyAdminJwt,
+} from './jwt';
 
-export const ADMIN_COOKIE_NAME = 'lakhalaj_admin_session_v2';
-export const LEGACY_ADMIN_COOKIE_NAME = 'lakhalaj_admin_session';
-const SESSION_MAX_AGE_SECONDS = 60 * 60 * 4; // 4 hours server-side expiry
+export { ADMIN_COOKIE_NAME, LEGACY_ADMIN_COOKIE_NAMES };
+export type AdminSessionUser = AdminJwtPayload;
+
+const BCRYPT_ROUNDS = 12;
 const LOCAL_AUTH_FILE = path.join(process.cwd(), '.data', 'admin-auth.json');
-
-export interface AdminSessionUser {
-  name: string;
-  email: string;
-  role: 'admin';
-  exp: number;
-  jti?: string;
-}
 
 interface PersistedAdminAuth {
   name: string;
@@ -27,8 +29,6 @@ interface PersistedAdminAuth {
 }
 
 declare global {
-  // eslint-disable-next-line no-var
-  var __lakhalajEphemeralAuthSecret: string | undefined;
   // eslint-disable-next-line no-var
   var __lakhalajRevokedSessions: Map<string, number> | undefined;
 }
@@ -49,12 +49,12 @@ function getRevokedSessionMap(): Map<string, number> {
 export function revokeSessionToken(token?: string | null): void {
   if (!token || typeof token !== 'string') return;
   const parts = token.split('.');
-  if (parts.length !== 2) return;
+  if (parts.length !== 3) return;
   try {
     const decoded = JSON.parse(
-      Buffer.from(parts[0], 'base64url').toString('utf8')
-    ) as AdminSessionUser;
-    if (decoded?.jti && decoded?.exp) {
+      Buffer.from(parts[1], 'base64url').toString('utf8')
+    ) as Partial<AdminSessionUser>;
+    if (decoded?.jti && typeof decoded?.exp === 'number') {
       getRevokedSessionMap().set(decoded.jti, decoded.exp);
     }
   } catch {
@@ -89,24 +89,23 @@ function readDotEnvKey(key: string): string | undefined {
   return undefined;
 }
 
-function getAuthSecret(): string {
-  const envSecret = (process.env.AUTH_SECRET || readDotEnvKey('AUTH_SECRET') || '').trim();
-  if (envSecret.length >= 16) {
-    return envSecret;
-  }
-  if (!globalThis.__lakhalajEphemeralAuthSecret) {
-    globalThis.__lakhalajEphemeralAuthSecret = crypto.randomBytes(32).toString('hex');
-  }
-  return globalThis.__lakhalajEphemeralAuthSecret;
+function resolveJwtSecret(): string | undefined {
+  const envSecret = (
+    process.env.JWT_SECRET ||
+    process.env.AUTH_SECRET ||
+    readDotEnvKey('JWT_SECRET') ||
+    readDotEnvKey('AUTH_SECRET') ||
+    ''
+  ).trim();
+  return envSecret.length >= 16 ? envSecret : undefined;
 }
 
-export function hashPassword(password: string): string {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `scrypt:${salt}:${derived}`;
+export function isBcryptHash(value?: string): boolean {
+  if (!value) return false;
+  return /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(value.trim());
 }
 
-function isValidScryptHash(value?: string): boolean {
+function isLegacyScryptHash(value?: string): boolean {
   if (!value) return false;
   const trimmed = value.trim();
   const separator = trimmed.includes(':') ? ':' : '$';
@@ -120,6 +119,79 @@ function isValidScryptHash(value?: string): boolean {
   );
 }
 
+/**
+ * Normalizes stored password hashes from env vars or DB:
+ * - Standard bcrypt ($2a$/$2b$/$2y$)
+ * - Escaped bcrypt (\$2b\$12\$...) from shell/env files
+ * - Base64-encoded bcrypt (base64:...) to avoid $ variable expansion on hosts
+ * - Legacy scrypt hashes (backward compatibility)
+ */
+export function normalizePasswordHash(raw?: string): string | undefined {
+  if (!raw || typeof raw !== 'string') return undefined;
+  let value = raw.trim();
+  if (!value) return undefined;
+
+  if (
+    (value.startsWith('"') && value.endsWith('"')) ||
+    (value.startsWith("'") && value.endsWith("'"))
+  ) {
+    value = value.slice(1, -1).trim();
+  }
+
+  if (value.startsWith('base64:')) {
+    try {
+      const decoded = Buffer.from(value.slice(7).trim(), 'base64').toString('utf8').trim();
+      if (isBcryptHash(decoded) || isLegacyScryptHash(decoded)) {
+        return decoded;
+      }
+    } catch {
+      return undefined;
+    }
+  }
+
+  const unescaped = value.replace(/\\\$/g, '$');
+  if (isBcryptHash(unescaped)) {
+    return unescaped;
+  }
+  if (isLegacyScryptHash(unescaped)) {
+    return unescaped;
+  }
+  return undefined;
+}
+
+export function hashPassword(password: string): string {
+  return bcrypt.hashSync(password, BCRYPT_ROUNDS);
+}
+
+export function verifyPassword(password: string, storedHash: string): boolean {
+  if (!password || !storedHash) return false;
+  const normalized = normalizePasswordHash(storedHash);
+  if (!normalized) return false;
+
+  if (isBcryptHash(normalized)) {
+    try {
+      return bcrypt.compareSync(password, normalized);
+    } catch {
+      return false;
+    }
+  }
+
+  if (isLegacyScryptHash(normalized)) {
+    const separator = normalized.includes(':') ? ':' : '$';
+    const [, salt, keyHex] = normalized.split(separator);
+    try {
+      const derived = crypto.scryptSync(password, salt, 64);
+      const storedBuf = Buffer.from(keyHex, 'hex');
+      if (derived.length !== storedBuf.length) return false;
+      return crypto.timingSafeEqual(derived, storedBuf);
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
+}
+
 function resolveEnvAdminEmail(): string {
   return (process.env.ADMIN_EMAIL || readDotEnvKey('ADMIN_EMAIL') || '').trim().toLowerCase();
 }
@@ -129,15 +201,11 @@ function resolveEnvAdminName(): string {
 }
 
 function resolveEnvPasswordHash(): string | undefined {
-  const envVal = process.env.ADMIN_PASSWORD_HASH?.trim();
-  if (isValidScryptHash(envVal)) {
-    return envVal;
-  }
-  const fileVal = readDotEnvKey('ADMIN_PASSWORD_HASH')?.trim();
-  if (isValidScryptHash(fileVal)) {
-    return fileVal;
-  }
-  return envVal || undefined;
+  const envVal = normalizePasswordHash(process.env.ADMIN_PASSWORD_HASH);
+  if (envVal) return envVal;
+  const fileVal = normalizePasswordHash(readDotEnvKey('ADMIN_PASSWORD_HASH'));
+  if (fileVal) return fileVal;
+  return undefined;
 }
 
 function readLocalAuthFile(): PersistedAdminAuth | null {
@@ -145,8 +213,12 @@ function readLocalAuthFile(): PersistedAdminAuth | null {
     if (!fs.existsSync(LOCAL_AUTH_FILE)) return null;
     const raw = fs.readFileSync(LOCAL_AUTH_FILE, 'utf8');
     const parsed = JSON.parse(raw) as PersistedAdminAuth;
-    if (parsed && parsed.email && isValidScryptHash(parsed.passwordHash)) {
-      return parsed;
+    const normalized = normalizePasswordHash(parsed?.passwordHash);
+    if (parsed && parsed.email && normalized) {
+      return {
+        ...parsed,
+        passwordHash: normalized,
+      };
     }
     return null;
   } catch {
@@ -171,40 +243,23 @@ function updateDotEnvPasswordHashIfWritable(newHash: string): void {
     const envPath = path.join(process.cwd(), '.env');
     if (!fs.existsSync(envPath)) return;
     const raw = fs.readFileSync(envPath, 'utf8');
+    // Wrap in single quotes so Next.js dotenv-expand never expands $ characters in bcrypt hashes
+    const serialized = `'${newHash}'`;
     let replaced = false;
     const nextLines = raw.split(/\r?\n/).map((line) => {
       if (line.trim().startsWith('ADMIN_PASSWORD_HASH=')) {
         replaced = true;
-        return `ADMIN_PASSWORD_HASH=${newHash}`;
+        return `ADMIN_PASSWORD_HASH=${serialized}`;
       }
       return line;
     });
     if (!replaced) {
-      nextLines.push(`ADMIN_PASSWORD_HASH=${newHash}`);
+      nextLines.push(`ADMIN_PASSWORD_HASH=${serialized}`);
     }
     fs.writeFileSync(envPath, nextLines.join('\n'), 'utf8');
     process.env.ADMIN_PASSWORD_HASH = newHash;
   } catch {
     // Read-only production environments persist updates in MongoDB
-  }
-}
-
-export function verifyPassword(password: string, storedHash: string): boolean {
-  if (!password || !storedHash) return false;
-  const separator = storedHash.includes(':') ? ':' : '$';
-  const parts = storedHash.split(separator);
-  if (parts.length !== 3 || parts[0] !== 'scrypt') {
-    return false;
-  }
-  const [, salt, keyHex] = parts;
-  if (!salt || !keyHex) return false;
-  try {
-    const derived = crypto.scryptSync(password, salt, 64);
-    const storedBuf = Buffer.from(keyHex, 'hex');
-    if (derived.length !== storedBuf.length) return false;
-    return crypto.timingSafeEqual(derived, storedBuf);
-  } catch {
-    return false;
   }
 }
 
@@ -216,7 +271,8 @@ export function isEnvAdminConfigured(): boolean {
 
 /**
  * Single-Admin Enforcement:
- * Returns ONLY the sole configured owner admin record (never supports multiple admins or public registration).
+ * Resolves ONLY the sole configured owner admin record from server environment variables
+ * or persisted MongoDB primary_admin config (never allows multiple admins or public registration).
  */
 export async function getConfiguredAdminRecord(): Promise<{
   name: string;
@@ -225,22 +281,25 @@ export async function getConfiguredAdminRecord(): Promise<{
   source: 'env' | 'db';
 } | null> {
   const envEmail = resolveEnvAdminEmail();
+  const envHash = resolveEnvPasswordHash();
 
-  // 1. Check MongoDB or persistent local auth store if the single owner updated password inside the dashboard
   await connectDB();
+
+  // 1. Check if the single owner updated password inside the dashboard (stored in MongoDB or local store)
   if (isDbConnected()) {
     const doc: any = await AdminConfigModel.findOne({ key: 'primary_admin' }).lean();
+    const docHash = normalizePasswordHash(doc?.passwordHash);
     if (
       doc &&
       doc.email &&
-      isValidScryptHash(doc.passwordHash) &&
+      docHash &&
       doc.passwordUpdatedAt &&
       (!envEmail || String(doc.email).toLowerCase() === envEmail)
     ) {
       return {
         name: doc.name || resolveEnvAdminName(),
         email: String(doc.email).toLowerCase(),
-        passwordHash: doc.passwordHash,
+        passwordHash: docHash,
         source: 'db',
       };
     }
@@ -260,24 +319,48 @@ export async function getConfiguredAdminRecord(): Promise<{
     }
   }
 
-  // 2. Server environment configuration for the single owner account
-  if (isEnvAdminConfigured()) {
+  // 2. Primary server environment variables (ADMIN_EMAIL + ADMIN_PASSWORD_HASH)
+  if (envEmail && envHash) {
+    // Keep MongoDB primary_admin seeded/synced if connected so deployed instances sharing MongoDB stay consistent
+    if (isDbConnected()) {
+      try {
+        const existing: any = await AdminConfigModel.findOne({ key: 'primary_admin' }).lean();
+        if (!existing) {
+          await AdminConfigModel.findOneAndUpdate(
+            { key: 'primary_admin' },
+            {
+              $setOnInsert: {
+                key: 'primary_admin',
+                name: resolveEnvAdminName(),
+                email: envEmail,
+                passwordHash: envHash,
+              },
+            },
+            { upsert: true }
+          );
+        }
+      } catch {
+        // Non-fatal sync error; env credentials remain authoritative
+      }
+    }
+
     return {
       name: resolveEnvAdminName(),
       email: envEmail,
-      passwordHash: resolveEnvPasswordHash()!,
+      passwordHash: envHash,
       source: 'env',
     };
   }
 
-  // 3. Existing persisted primary_admin record in MongoDB (no public creation allowed)
+  // 3. Existing persisted primary_admin record in MongoDB (for deployed backends sharing MongoDB)
   if (isDbConnected()) {
     const doc: any = await AdminConfigModel.findOne({ key: 'primary_admin' }).lean();
-    if (doc && doc.email && isValidScryptHash(doc.passwordHash)) {
+    const docHash = normalizePasswordHash(doc?.passwordHash);
+    if (doc && doc.email && docHash) {
       return {
         name: doc.name || 'Hariom Nayak',
         email: String(doc.email).toLowerCase(),
-        passwordHash: doc.passwordHash,
+        passwordHash: docHash,
         source: 'db',
       };
     }
@@ -330,77 +413,36 @@ export async function updateAdminPassword(newPassword: string): Promise<{
   return { name: current.name, email: current.email };
 }
 
-export function createSessionToken(user: { name: string; email: string }): string {
-  const payload: AdminSessionUser = {
-    name: user.name,
-    email: user.email.trim().toLowerCase(),
-    role: 'admin',
-    exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SECONDS,
-    jti: crypto.randomBytes(16).toString('hex'),
-  };
-  const payloadB64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
-  const signature = crypto
-    .createHmac('sha256', getAuthSecret())
-    .update(payloadB64)
-    .digest('base64url');
-  return `${payloadB64}.${signature}`;
+export async function createSessionToken(user: { name: string; email: string }): Promise<string> {
+  const { token } = await signAdminJwt(user, resolveJwtSecret());
+  return token;
 }
 
-export function verifySessionToken(token?: string | null): AdminSessionUser | null {
-  if (!token || typeof token !== 'string') return null;
-  const parts = token.split('.');
-  if (parts.length !== 2) return null;
+export async function verifySessionToken(token?: string | null): Promise<AdminSessionUser | null> {
+  const payload = await verifyAdminJwt(token, {
+    secretOverride: resolveJwtSecret(),
+    expectedEmail: resolveEnvAdminEmail() || undefined,
+  });
+  if (!payload) return null;
 
-  const [payloadB64, signature] = parts;
-  if (!payloadB64 || !signature) return null;
-
-  try {
-    const expectedSig = crypto
-      .createHmac('sha256', getAuthSecret())
-      .update(payloadB64)
-      .digest('base64url');
-
-    const sigBuf = Buffer.from(signature, 'utf8');
-    const expBuf = Buffer.from(expectedSig, 'utf8');
-    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-      return null;
-    }
-
-    const decoded = JSON.parse(
-      Buffer.from(payloadB64, 'base64url').toString('utf8')
-    ) as AdminSessionUser;
-    if (!decoded || decoded.role !== 'admin' || !decoded.email || !decoded.exp || !decoded.jti) {
-      return null;
-    }
-    if (decoded.exp < Math.floor(Date.now() / 1000)) {
-      return null;
-    }
-    if (getRevokedSessionMap().has(decoded.jti)) {
-      return null;
-    }
-
-    // Strict single-admin enforcement: session email must match configured owner email
-    const configuredEmail = resolveEnvAdminEmail();
-    if (configuredEmail && decoded.email.toLowerCase() !== configuredEmail) {
-      return null;
-    }
-
-    return decoded;
-  } catch {
+  if (getRevokedSessionMap().has(payload.jti)) {
     return null;
   }
+
+  return payload;
 }
 
 export function buildSessionCookieHeader(token: string): string {
-  // Browser-session scoped cookie (no persistent multi-day Max-Age) with HttpOnly + Secure + SameSite=None + Partitioned
+  // Browser-session scoped HttpOnly JWT cookie compatible with HTTPS iframes and Vercel production
   return `${ADMIN_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Secure; SameSite=None; Partitioned; Path=/`;
 }
 
 export function buildClearSessionCookieHeaders(): string[] {
-  const expired = 'HttpOnly; Secure; SameSite=None; Partitioned; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT';
+  const expired =
+    'HttpOnly; Secure; SameSite=None; Partitioned; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT';
   return [
     `${ADMIN_COOKIE_NAME}=; ${expired}`,
-    `${LEGACY_ADMIN_COOKIE_NAME}=; ${expired}`,
+    ...LEGACY_ADMIN_COOKIE_NAMES.map((name) => `${name}=; ${expired}`),
   ];
 }
 
@@ -414,14 +456,20 @@ export async function getAuthenticatedAdmin(): Promise<AdminSessionUser | null> 
   return verifySessionToken(token);
 }
 
-export function getAdminFromRequest(req: NextRequest): AdminSessionUser | null {
-  const token = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
-  return verifySessionToken(token);
+export async function getAdminFromRequest(req: NextRequest): Promise<AdminSessionUser | null> {
+  const cookieToken = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  const bearerToken = extractBearerToken(req.headers.get('authorization'));
+  return verifySessionToken(cookieToken || bearerToken);
 }
 
 export function verifyCsrfRequest(req: NextRequest): boolean {
   const method = req.method.toUpperCase();
   if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
+    return true;
+  }
+
+  // Pure Authorization: Bearer requests are inherently CSRF-safe
+  if (extractBearerToken(req.headers.get('authorization'))) {
     return true;
   }
 
@@ -446,15 +494,20 @@ export function verifyCsrfRequest(req: NextRequest): boolean {
   return false;
 }
 
-export function requireAdmin(
+export async function requireAdmin(
   req: NextRequest
-): { admin: AdminSessionUser } | { errorResponse: NextResponse } {
-  const admin = getAdminFromRequest(req);
+): Promise<{ admin: AdminSessionUser } | { errorResponse: NextResponse }> {
+  const admin = await getAdminFromRequest(req);
   if (!admin) {
     return {
       errorResponse: NextResponse.json(
         { success: false, message: 'Unauthorized. Admin sign-in required.', error: 'Unauthorized' },
-        { status: 401 }
+        {
+          status: 401,
+          headers: {
+            'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0, private',
+          },
+        }
       ),
     };
   }
@@ -463,7 +516,12 @@ export function requireAdmin(
     return {
       errorResponse: NextResponse.json(
         { success: false, message: 'Invalid request origin.', error: 'Forbidden' },
-        { status: 403 }
+        {
+          status: 403,
+          headers: {
+            'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0, private',
+          },
+        }
       ),
     };
   }

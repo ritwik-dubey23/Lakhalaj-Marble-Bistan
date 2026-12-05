@@ -45,10 +45,10 @@ export async function POST(req: NextRequest) {
         verifyPassword(trimmedPassword, adminRecord.passwordHash));
 
     if (!emailMatches || !passwordMatches) {
-      return apiError('Invalid email or password.', 401);
+      return apiError('Invalid email address or password. Please check your credentials and try again.', 401);
     }
 
-    const token = createSessionToken({
+    const token = await createSessionToken({
       name: adminRecord.name,
       email: adminRecord.email,
     });

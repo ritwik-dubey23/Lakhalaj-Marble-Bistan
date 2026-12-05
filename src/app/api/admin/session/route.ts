@@ -4,7 +4,7 @@ import { getAdminFromRequest } from '@/lib/auth';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const admin = getAdminFromRequest(req);
+  const admin = await getAdminFromRequest(req);
 
   const response = NextResponse.json(
     {

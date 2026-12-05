@@ -6,7 +6,7 @@ import { apiError, apiSuccess } from '@/lib/apiHelpers';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const auth = requireAdmin(req);
+  const auth = await requireAdmin(req);
   if ('errorResponse' in auth) return auth.errorResponse;
 
   try {

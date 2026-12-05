@@ -41,7 +41,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
 
           <Link
             href="/"
-            aria-label={`${shopName} बिस्तान — मुख्य पृष्ठ`}
+            aria-label={`${shopName} बिस्टान — मुख्य पृष्ठ`}
             className="flex items-center gap-2.5 text-left focus:outline-none group min-w-0 touch-manipulation"
           >
             <img
@@ -62,7 +62,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
                 data-navbar-brand-sub
                 className="font-body text-[11px] sm:text-xs font-medium leading-tight text-[#755a21] mt-0.5 truncate"
               >
-                बिस्तान
+                बिस्टान
               </span>
             </div>
           </Link>

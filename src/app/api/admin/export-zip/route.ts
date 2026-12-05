@@ -161,7 +161,7 @@ function buildZipArchive(files: Array<{ name: string; data: Buffer; mtime: Date 
 }
 
 export async function GET(req: NextRequest) {
-  const auth = requireAdmin(req);
+  const auth = await requireAdmin(req);
   if ('errorResponse' in auth) return auth.errorResponse;
 
   try {

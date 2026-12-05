@@ -11,7 +11,7 @@ interface RouteContext {
 }
 
 export async function PUT(req: NextRequest, context: RouteContext) {
-  const auth = requireAdmin(req);
+  const auth = await requireAdmin(req);
   if ('errorResponse' in auth) return auth.errorResponse;
 
   try {

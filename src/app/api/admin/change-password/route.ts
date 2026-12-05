@@ -12,7 +12,7 @@ import { apiError } from '@/lib/apiHelpers';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
-  const auth = requireAdmin(req);
+  const auth = await requireAdmin(req);
   if ('errorResponse' in auth) return auth.errorResponse;
 
   try {
@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
     }
 
     const updated = await updateAdminPassword(newPassword);
-    const token = createSessionToken({ name: updated.name, email: updated.email });
+    const token = await createSessionToken({ name: updated.name, email: updated.email });
 
     const response = NextResponse.json(
       {
