@@ -27,8 +27,6 @@ interface PersistedAdminAuth {
 declare global {
   // eslint-disable-next-line no-var
   var __lakhalajEphemeralAuthSecret: string | undefined;
-  // eslint-disable-next-line no-var
-  var __lakhalajClaimedAdmin: PersistedAdminAuth | undefined;
 }
 
 function readDotEnvKey(key: string): string | undefined {
@@ -87,6 +85,14 @@ function isValidScryptHash(value?: string): boolean {
     parts[2].length === 128 &&
     /^[0-9a-f]+$/i.test(parts[2])
   );
+}
+
+function resolveEnvAdminEmail(): string {
+  return (process.env.ADMIN_EMAIL || readDotEnvKey('ADMIN_EMAIL') || '').trim().toLowerCase();
+}
+
+function resolveEnvAdminName(): string {
+  return (process.env.ADMIN_NAME || readDotEnvKey('ADMIN_NAME') || 'Hariom Nayak').trim();
 }
 
 function resolveEnvPasswordHash(): string | undefined {
@@ -170,24 +176,36 @@ export function verifyPassword(password: string, storedHash: string): boolean {
 }
 
 export function isEnvAdminConfigured(): boolean {
-  const email = (process.env.ADMIN_EMAIL || readDotEnvKey('ADMIN_EMAIL') || '').trim();
+  const email = resolveEnvAdminEmail();
   const hash = resolveEnvPasswordHash();
   return Boolean(email && hash);
 }
 
+/**
+ * Single-Admin Enforcement:
+ * Returns ONLY the sole configured owner admin record (never supports multiple admins or public registration).
+ */
 export async function getConfiguredAdminRecord(): Promise<{
   name: string;
   email: string;
   passwordHash: string;
   source: 'env' | 'db';
 } | null> {
-  // 1. Check MongoDB or persistent local auth store if owner updated password inside the dashboard
+  const envEmail = resolveEnvAdminEmail();
+
+  // 1. Check MongoDB or persistent local auth store if the single owner updated password inside the dashboard
   await connectDB();
   if (isDbConnected()) {
     const doc: any = await AdminConfigModel.findOne({ key: 'primary_admin' }).lean();
-    if (doc && doc.email && isValidScryptHash(doc.passwordHash) && doc.passwordUpdatedAt) {
+    if (
+      doc &&
+      doc.email &&
+      isValidScryptHash(doc.passwordHash) &&
+      doc.passwordUpdatedAt &&
+      (!envEmail || String(doc.email).toLowerCase() === envEmail)
+    ) {
       return {
-        name: doc.name || 'Hariom Nayak',
+        name: doc.name || resolveEnvAdminName(),
         email: String(doc.email).toLowerCase(),
         passwordHash: doc.passwordHash,
         source: 'db',
@@ -195,9 +213,13 @@ export async function getConfiguredAdminRecord(): Promise<{
     }
   } else {
     const localUpdated = readLocalAuthFile();
-    if (localUpdated && localUpdated.passwordUpdatedAt) {
+    if (
+      localUpdated &&
+      localUpdated.passwordUpdatedAt &&
+      (!envEmail || localUpdated.email.toLowerCase() === envEmail)
+    ) {
       return {
-        name: localUpdated.name || 'Hariom Nayak',
+        name: localUpdated.name || resolveEnvAdminName(),
         email: localUpdated.email.toLowerCase(),
         passwordHash: localUpdated.passwordHash,
         source: 'db',
@@ -205,37 +227,27 @@ export async function getConfiguredAdminRecord(): Promise<{
     }
   }
 
-  // 2. Environment variables take precedence for initial owner configuration
+  // 2. Server environment configuration for the single owner account
   if (isEnvAdminConfigured()) {
-    const email = (process.env.ADMIN_EMAIL || readDotEnvKey('ADMIN_EMAIL') || '')
-      .trim()
-      .toLowerCase();
-    const name = (process.env.ADMIN_NAME || readDotEnvKey('ADMIN_NAME') || 'Admin').trim();
-    const passwordHash = resolveEnvPasswordHash()!;
     return {
-      name,
-      email,
-      passwordHash,
+      name: resolveEnvAdminName(),
+      email: envEmail,
+      passwordHash: resolveEnvPasswordHash()!,
       source: 'env',
     };
   }
 
-  // 3. Fallback to claimed admin in DB/memory if env vars are not configured
+  // 3. Existing persisted primary_admin record in MongoDB (no public creation allowed)
   if (isDbConnected()) {
     const doc: any = await AdminConfigModel.findOne({ key: 'primary_admin' }).lean();
-    if (doc && doc.email && doc.passwordHash) {
+    if (doc && doc.email && isValidScryptHash(doc.passwordHash)) {
       return {
-        name: doc.name || 'Admin',
+        name: doc.name || 'Hariom Nayak',
         email: String(doc.email).toLowerCase(),
         passwordHash: doc.passwordHash,
         source: 'db',
       };
     }
-  } else if (globalThis.__lakhalajClaimedAdmin) {
-    return {
-      ...globalThis.__lakhalajClaimedAdmin,
-      source: 'db',
-    };
   }
 
   return null;
@@ -282,47 +294,7 @@ export async function updateAdminPassword(newPassword: string): Promise<{
   });
   updateDotEnvPasswordHashIfWritable(newHash);
 
-  globalThis.__lakhalajClaimedAdmin = {
-    name: current.name,
-    email: current.email.toLowerCase(),
-    passwordHash: newHash,
-    passwordUpdatedAt: now.toISOString(),
-  };
-
   return { name: current.name, email: current.email };
-}
-
-export async function claimInitialAdmin(
-  name: string,
-  email: string,
-  password: string
-): Promise<{ name: string; email: string }> {
-  const existing = await getConfiguredAdminRecord();
-  if (existing) {
-    throw new Error('Admin account is already configured.');
-  }
-
-  const normalizedEmail = email.trim().toLowerCase();
-  const trimmedName = name.trim() || 'Admin';
-  const passwordHash = hashPassword(password);
-
-  await connectDB();
-  if (isDbConnected()) {
-    await AdminConfigModel.create({
-      key: 'primary_admin',
-      name: trimmedName,
-      email: normalizedEmail,
-      passwordHash,
-    });
-  } else {
-    globalThis.__lakhalajClaimedAdmin = {
-      name: trimmedName,
-      email: normalizedEmail,
-      passwordHash,
-    };
-  }
-
-  return { name: trimmedName, email: normalizedEmail };
 }
 
 export function createSessionToken(user: { name: string; email: string }): string {
@@ -400,13 +372,11 @@ export function verifyCsrfRequest(req: NextRequest): boolean {
     return true;
   }
 
-  // Custom non-simple header check (cannot be forged cross-origin without CORS approval)
   const requestedWith = req.headers.get('x-requested-with');
   if (requestedWith === 'XMLHttpRequest') {
     return true;
   }
 
-  // Origin matches Host / X-Forwarded-Host
   const origin = req.headers.get('origin');
   const host = req.headers.get('x-forwarded-host') || req.headers.get('host');
   if (origin && host) {

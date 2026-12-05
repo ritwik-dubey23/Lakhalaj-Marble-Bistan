@@ -6,16 +6,11 @@ import { useRouter } from 'next/navigation';
 import api from '@/api/client';
 import Icon from './Icon';
 
-interface AdminLoginClientProps {
-  needsSetup: boolean;
-}
-
 const LOGO_URL =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuAlnEhmg0egVOJ_iX7i9lnFnChZABXptdJyXR8ZdCQFoF2oYBqA9_QlNd3j2fGWU08TE0bo0kDG-Y3Avq9em9kZVGNZYxPcBRmavYsNjlWBPuBQV7cltVvTSFOGk6eudmJx32Uqmh0DX2xt2MsLK9cjmeCLHFiWk_mlP4ZKEMQBuO1VPQhPUA5FmbyugTgyh7deMNwtvG1ZcqDxZ6WB1Dk-xa2OE3ZKkSltpBp9eQKkHtqgHNUj2WLyQHbj9X0O5SW9';
 
-export const AdminLoginClient: React.FC<AdminLoginClientProps> = ({ needsSetup }) => {
+export const AdminLoginClient: React.FC = () => {
   const router = useRouter();
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -28,11 +23,7 @@ export const AdminLoginClient: React.FC<AdminLoginClientProps> = ({ needsSetup }
     setLoading(true);
 
     try {
-      if (needsSetup) {
-        await api.adminSetup(name, email.trim(), password.trim());
-      } else {
-        await api.adminLogin(email.trim(), password);
-      }
+      await api.adminLogin(email.trim(), password);
       router.replace('/admin/dashboard');
       router.refresh();
     } catch (err: any) {
@@ -55,12 +46,10 @@ export const AdminLoginClient: React.FC<AdminLoginClientProps> = ({ needsSetup }
               Lakhalaj Marble Bistan
             </p>
             <h1 className="font-headline text-2xl font-bold text-[#06080a] mt-0.5">
-              {needsSetup ? 'Initial Admin Setup' : 'Admin Panel Sign In'}
+              Admin Panel Sign In
             </h1>
             <p className="font-body text-xs text-[#44474a] mt-1">
-              {needsSetup
-                ? 'Configure the primary owner account to manage categories, photos, and showroom content.'
-                : 'Authorized owner access only. Manage categories, photos, slideshow, and showroom content.'}
+              Authorized owner access only. Manage categories, photos, slideshow, and showroom content.
             </p>
           </div>
         </div>
@@ -76,34 +65,6 @@ export const AdminLoginClient: React.FC<AdminLoginClientProps> = ({ needsSetup }
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {needsSetup && (
-            <div>
-              <label
-                htmlFor="admin-name"
-                className="block font-body text-xs font-semibold text-[#06080a] mb-1.5"
-              >
-                Admin Name
-              </label>
-              <div className="relative">
-                <Icon
-                  name="person"
-                  size={16}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#75777a]"
-                />
-                <input
-                  id="admin-name"
-                  type="text"
-                  required
-                  autoComplete="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter owner name"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#c5c6ca] bg-[#fcf9f3] text-sm text-[#06080a] focus:outline-none focus:border-[#755a21] focus:bg-white transition-colors"
-                />
-              </div>
-            </div>
-          )}
-
           <div>
             <label
               htmlFor="admin-email"
@@ -147,8 +108,8 @@ export const AdminLoginClient: React.FC<AdminLoginClientProps> = ({ needsSetup }
                 id="admin-password"
                 type={showPassword ? 'text' : 'password'}
                 required
-                minLength={needsSetup ? 8 : 1}
-                autoComplete={needsSetup ? 'new-password' : 'current-password'}
+                minLength={1}
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
@@ -171,13 +132,7 @@ export const AdminLoginClient: React.FC<AdminLoginClientProps> = ({ needsSetup }
             className="w-full py-3 rounded-xl bg-[#06080a] hover:bg-[#1e2022] disabled:opacity-60 text-white font-body text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] shadow-sm cursor-pointer"
           >
             <Icon name="shield" size={16} className="text-[#fed892]" />
-            <span>
-              {loading
-                ? 'Verifying...'
-                : needsSetup
-                ? 'Create Admin Account'
-                : 'Sign In to Admin Panel'}
-            </span>
+            <span>{loading ? 'Verifying...' : 'Sign In to Admin Panel'}</span>
           </button>
         </form>
 

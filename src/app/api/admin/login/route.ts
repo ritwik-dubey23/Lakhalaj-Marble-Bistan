@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     const adminRecord = await getConfiguredAdminRecord();
     if (!adminRecord) {
       return apiError(
-        'Admin credentials are not configured yet. Please complete initial setup or configure server environment variables.',
+        'Admin credentials are not configured on the server. Please configure ADMIN_EMAIL and ADMIN_PASSWORD_HASH in server environment variables.',
         503
       );
     }

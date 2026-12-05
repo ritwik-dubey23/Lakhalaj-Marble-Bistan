@@ -22,7 +22,6 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
   settings,
 }) => {
   const shopName = settings?.shopName || 'लखलाज मार्बल';
-  const locationShort = settings?.locationShort || 'भगवानपुरा रोड, बिस्टान (जिला खरगोन)';
   const ownerPhone = settings?.ownerPhone || '7772864837';
 
   return (
@@ -42,7 +41,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
 
           <Link
             href="/"
-            aria-label={`${shopName} — मुख्य पृष्ठ`}
+            aria-label={`${shopName} बिस्तान — मुख्य पृष्ठ`}
             className="flex items-center gap-2.5 text-left focus:outline-none group min-w-0 touch-manipulation"
           >
             <img
@@ -53,16 +52,18 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
             <div className="flex flex-col min-w-0">
               <span
                 lang="hi"
-                className="font-headline font-bold text-lg sm:text-xl md:text-[22px] text-[#06080a] tracking-normal leading-snug truncate"
+                data-navbar-brand-name
+                className="font-headline font-bold text-lg sm:text-xl md:text-[22px] text-[#06080a] tracking-normal leading-tight truncate"
               >
                 {shopName}
               </span>
-              <p
+              <span
                 lang="hi"
-                className="font-body text-[10px] sm:text-[11px] leading-tight text-[#44474a] truncate hidden sm:block"
+                data-navbar-brand-sub
+                className="font-body text-[11px] sm:text-xs font-medium leading-tight text-[#755a21] mt-0.5 truncate"
               >
-                {locationShort}
-              </p>
+                बिस्तान
+              </span>
             </div>
           </Link>
         </div>

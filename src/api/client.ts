@@ -20,7 +20,6 @@ export interface AdminUser {
 export interface AdminSessionStatus {
   authenticated: boolean;
   admin: AdminUser | null;
-  needsSetup: boolean;
 }
 
 export interface Category {
@@ -154,11 +153,6 @@ export const api = {
   adminLogout: () =>
     request<{ authenticated: boolean }>('/admin/logout', {
       method: 'POST',
-    }),
-  adminSetup: (name: string, email: string, password: string) =>
-    request<AdminUser>('/admin/setup', {
-      method: 'POST',
-      body: JSON.stringify({ name, email, password }),
     }),
   adminChangePassword: (currentPassword: string, newPassword: string) =>
     request<{ updated: boolean; email: string }>('/admin/change-password', {

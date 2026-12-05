@@ -15,6 +15,8 @@ const AdminConfigSchema: Schema = new Schema(
     key: {
       type: String,
       unique: true,
+      immutable: true,
+      enum: ['primary_admin'],
       default: 'primary_admin',
     },
     name: {
