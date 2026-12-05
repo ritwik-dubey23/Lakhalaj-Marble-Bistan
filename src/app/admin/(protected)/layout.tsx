@@ -4,6 +4,7 @@ import { getAuthenticatedAdmin } from '@/lib/auth';
 import AdminShell from '@/components/AdminShell';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export default async function ProtectedAdminLayout({
   children,

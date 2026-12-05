@@ -6,8 +6,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import connectDB, { isDbConnected } from './db';
 import AdminConfigModel from '@/models/AdminConfig';
 
-export const ADMIN_COOKIE_NAME = 'lakhalaj_admin_session';
-const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
+export const ADMIN_COOKIE_NAME = 'lakhalaj_admin_session_v2';
+export const LEGACY_ADMIN_COOKIE_NAME = 'lakhalaj_admin_session';
+const SESSION_MAX_AGE_SECONDS = 60 * 60 * 4; // 4 hours server-side expiry
 const LOCAL_AUTH_FILE = path.join(process.cwd(), '.data', 'admin-auth.json');
 
 export interface AdminSessionUser {
@@ -15,6 +16,7 @@ export interface AdminSessionUser {
   email: string;
   role: 'admin';
   exp: number;
+  jti?: string;
 }
 
 interface PersistedAdminAuth {
@@ -27,6 +29,37 @@ interface PersistedAdminAuth {
 declare global {
   // eslint-disable-next-line no-var
   var __lakhalajEphemeralAuthSecret: string | undefined;
+  // eslint-disable-next-line no-var
+  var __lakhalajRevokedSessions: Map<string, number> | undefined;
+}
+
+function getRevokedSessionMap(): Map<string, number> {
+  if (!globalThis.__lakhalajRevokedSessions) {
+    globalThis.__lakhalajRevokedSessions = new Map<string, number>();
+  }
+  const now = Math.floor(Date.now() / 1000);
+  for (const [jti, exp] of globalThis.__lakhalajRevokedSessions.entries()) {
+    if (exp < now) {
+      globalThis.__lakhalajRevokedSessions.delete(jti);
+    }
+  }
+  return globalThis.__lakhalajRevokedSessions;
+}
+
+export function revokeSessionToken(token?: string | null): void {
+  if (!token || typeof token !== 'string') return;
+  const parts = token.split('.');
+  if (parts.length !== 2) return;
+  try {
+    const decoded = JSON.parse(
+      Buffer.from(parts[0], 'base64url').toString('utf8')
+    ) as AdminSessionUser;
+    if (decoded?.jti && decoded?.exp) {
+      getRevokedSessionMap().set(decoded.jti, decoded.exp);
+    }
+  } catch {
+    // Ignore malformed tokens during logout
+  }
 }
 
 function readDotEnvKey(key: string): string | undefined {
@@ -300,9 +333,10 @@ export async function updateAdminPassword(newPassword: string): Promise<{
 export function createSessionToken(user: { name: string; email: string }): string {
   const payload: AdminSessionUser = {
     name: user.name,
-    email: user.email,
+    email: user.email.trim().toLowerCase(),
     role: 'admin',
     exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SECONDS,
+    jti: crypto.randomBytes(16).toString('hex'),
   };
   const payloadB64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const signature = crypto
@@ -335,12 +369,22 @@ export function verifySessionToken(token?: string | null): AdminSessionUser | nu
     const decoded = JSON.parse(
       Buffer.from(payloadB64, 'base64url').toString('utf8')
     ) as AdminSessionUser;
-    if (!decoded || decoded.role !== 'admin' || !decoded.email || !decoded.exp) {
+    if (!decoded || decoded.role !== 'admin' || !decoded.email || !decoded.exp || !decoded.jti) {
       return null;
     }
     if (decoded.exp < Math.floor(Date.now() / 1000)) {
       return null;
     }
+    if (getRevokedSessionMap().has(decoded.jti)) {
+      return null;
+    }
+
+    // Strict single-admin enforcement: session email must match configured owner email
+    const configuredEmail = resolveEnvAdminEmail();
+    if (configuredEmail && decoded.email.toLowerCase() !== configuredEmail) {
+      return null;
+    }
+
     return decoded;
   } catch {
     return null;
@@ -348,11 +392,20 @@ export function verifySessionToken(token?: string | null): AdminSessionUser | nu
 }
 
 export function buildSessionCookieHeader(token: string): string {
-  return `${ADMIN_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Secure; SameSite=None; Partitioned; Path=/; Max-Age=${SESSION_MAX_AGE_SECONDS}`;
+  // Browser-session scoped cookie (no persistent multi-day Max-Age) with HttpOnly + Secure + SameSite=None + Partitioned
+  return `${ADMIN_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Secure; SameSite=None; Partitioned; Path=/`;
+}
+
+export function buildClearSessionCookieHeaders(): string[] {
+  const expired = 'HttpOnly; Secure; SameSite=None; Partitioned; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT';
+  return [
+    `${ADMIN_COOKIE_NAME}=; ${expired}`,
+    `${LEGACY_ADMIN_COOKIE_NAME}=; ${expired}`,
+  ];
 }
 
 export function buildClearSessionCookieHeader(): string {
-  return `${ADMIN_COOKIE_NAME}=; HttpOnly; Secure; SameSite=None; Partitioned; Path=/; Max-Age=0`;
+  return buildClearSessionCookieHeaders()[0];
 }
 
 export async function getAuthenticatedAdmin(): Promise<AdminSessionUser | null> {

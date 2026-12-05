@@ -1,15 +1,9 @@
 import React from 'react';
-import { redirect } from 'next/navigation';
-import { getAuthenticatedAdmin } from '@/lib/auth';
 import AdminLoginClient from '@/components/AdminLoginClient';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
-export default async function AdminLoginPage() {
-  const session = await getAuthenticatedAdmin();
-  if (session) {
-    redirect('/admin/dashboard');
-  }
-
+export default function AdminLoginPage() {
   return <AdminLoginClient />;
 }

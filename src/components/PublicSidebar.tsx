@@ -235,6 +235,7 @@ export const PublicSidebar: React.FC<PublicSidebarProps> = ({
         <div className="shrink-0 px-4 py-3.5 border-t border-[#c5c6ca]/60 bg-[#f6f3ed]">
           <Link
             href="/admin/login"
+            prefetch={false}
             onClick={onClose}
             tabIndex={isOpen ? 0 : -1}
             data-sidebar-admin-link

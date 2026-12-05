@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import api from '@/api/client';
 import Icon from './Icon';
 
@@ -10,7 +9,6 @@ const LOGO_URL =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuAlnEhmg0egVOJ_iX7i9lnFnChZABXptdJyXR8ZdCQFoF2oYBqA9_QlNd3j2fGWU08TE0bo0kDG-Y3Avq9em9kZVGNZYxPcBRmavYsNjlWBPuBQV7cltVvTSFOGk6eudmJx32Uqmh0DX2xt2MsLK9cjmeCLHFiWk_mlP4ZKEMQBuO1VPQhPUA5FmbyugTgyh7deMNwtvG1ZcqDxZ6WB1Dk-xa2OE3ZKkSltpBp9eQKkHtqgHNUj2WLyQHbj9X0O5SW9';
 
 export const AdminLoginClient: React.FC = () => {
-  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -24,8 +22,7 @@ export const AdminLoginClient: React.FC = () => {
 
     try {
       await api.adminLogin(email.trim(), password);
-      router.replace('/admin/dashboard');
-      router.refresh();
+      window.location.replace('/admin/dashboard');
     } catch (err: any) {
       setError(err?.message || 'Unable to authenticate. Please check your credentials.');
     } finally {

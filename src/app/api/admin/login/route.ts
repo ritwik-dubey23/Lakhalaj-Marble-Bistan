@@ -66,6 +66,7 @@ export async function POST(req: NextRequest) {
       { status: 200 }
     );
     response.headers.set('Set-Cookie', buildSessionCookieHeader(token));
+    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, private');
     return response;
   } catch (err: any) {
     return apiError(err?.message || 'Unable to sign in.', 500);

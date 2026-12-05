@@ -127,7 +127,17 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     ...options,
     headers,
     credentials: 'include',
+    cache: 'no-store',
   });
+
+  if (
+    response.status === 401 &&
+    typeof window !== 'undefined' &&
+    window.location.pathname.startsWith('/admin') &&
+    window.location.pathname !== '/admin/login'
+  ) {
+    window.location.replace('/admin/login');
+  }
 
   const json: ApiResponse<T> = await response.json().catch(() => ({
     success: false,

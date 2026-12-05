@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { buildClearSessionCookieHeader, verifyCsrfRequest } from '@/lib/auth';
+import {
+  ADMIN_COOKIE_NAME,
+  buildClearSessionCookieHeaders,
+  revokeSessionToken,
+  verifyCsrfRequest,
+} from '@/lib/auth';
 import { apiError } from '@/lib/apiHelpers';
 
 export const dynamic = 'force-dynamic';
@@ -9,6 +14,9 @@ export async function POST(req: NextRequest) {
     return apiError('Invalid request origin.', 403);
   }
 
+  const currentToken = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  revokeSessionToken(currentToken);
+
   const response = NextResponse.json(
     {
       success: true,
@@ -17,6 +25,9 @@ export async function POST(req: NextRequest) {
     },
     { status: 200 }
   );
-  response.headers.set('Set-Cookie', buildClearSessionCookieHeader());
+  for (const cookieHeader of buildClearSessionCookieHeaders()) {
+    response.headers.append('Set-Cookie', cookieHeader);
+  }
+  response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, private');
   return response;
 }

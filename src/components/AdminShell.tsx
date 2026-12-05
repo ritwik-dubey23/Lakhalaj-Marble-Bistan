@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import api from '@/api/client';
 import Icon from './Icon';
 
@@ -25,19 +25,59 @@ const NAV_ITEMS = [
 
 export const AdminShell: React.FC<AdminShellProps> = ({ admin, children }) => {
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [sessionValid, setSessionValid] = useState(true);
+
+  const verifyActiveSession = useCallback(async () => {
+    try {
+      const status = await api.adminSession();
+      if (!status.authenticated) {
+        setSessionValid(false);
+        window.location.replace('/admin/login');
+      }
+    } catch {
+      setSessionValid(false);
+      window.location.replace('/admin/login');
+    }
+  }, []);
+
+  useEffect(() => {
+    // Re-verify session on initial mount, browser Back/Forward (bfcache pageshow), and history popstate
+    verifyActiveSession();
+
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setSessionValid(false);
+      }
+      verifyActiveSession();
+    };
+
+    const handlePopState = () => {
+      verifyActiveSession();
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [verifyActiveSession]);
 
   const handleLogout = async () => {
     setLoggingOut(true);
+    setSessionValid(false);
     try {
       await api.adminLogout();
     } finally {
-      router.replace('/admin/login');
-      router.refresh();
+      window.location.replace('/admin/login');
     }
   };
+
+  if (!sessionValid) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-[#f6f3ed] text-[#1c1c18] flex flex-col lg:flex-row">
