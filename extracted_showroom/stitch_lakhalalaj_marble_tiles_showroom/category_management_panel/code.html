@@ -1,0 +1,799 @@
+<!DOCTYPE html><html class="h-full" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_stack" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary-container": "#1e2022", "secondary-container": "#fed892", "on-surface": "#1c1c18", "error-container": "#ffdad6", "on-secondary": "#ffffff", "surface-tint": "#5d5e61", "on-tertiary": "#ffffff", "primary": "#06080a", "primary-fixed": "#e2e2e5", "on-primary-fixed": "#1a1c1e", "on-surface-variant": "#44474a", "tertiary": "#05080c", "outline": "#75777a", "background": "#fcf9f3", "secondary-fixed-dim": "#e6c27e", "on-tertiary-container": "#85878d", "tertiary-fixed-dim": "#c4c6cc", "tertiary-fixed": "#e0e2e8", "error": "#ba1a1a", "on-error": "#ffffff", "surface-dim": "#dcdad4", "surface-container-highest": "#e5e2dc", "inverse-on-surface": "#f3f0ea", "inverse-surface": "#31302d", "surface-container-low": "#f6f3ed", "on-secondary-container": "#785d24", "on-error-container": "#93000a", "surface": "#fcf9f3", "surface-container": "#f1eee7", "on-primary-fixed-variant": "#454749", "secondary-fixed": "#ffdea4", "primary-fixed-dim": "#c6c6c9", "on-tertiary-fixed": "#181c20", "on-secondary-fixed-variant": "#5b430a", "on-primary-container": "#86878a", "on-tertiary-fixed-variant": "#44474c", "surface-container-lowest": "#ffffff", "on-secondary-fixed": "#261900", "outline-variant": "#c5c6ca", "surface-bright": "#fcf9f3", "on-primary": "#ffffff", "on-background": "#1c1c18", "inverse-primary": "#c6c6c9", "surface-container-high": "#ebe8e2", "tertiary-container": "#1d2024", "secondary": "#755a21", "surface-variant": "#e5e2dc" }, borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, spacing: { "margin-desktop": "4rem", "space-xs": "0.25rem", "space-lg": "1.5rem", "space-xl": "2.5rem", "gutter-lg": "2.5rem", "space-md": "1rem", "margin-mobile": "1.25rem", "space-sm": "0.5rem", "margin": "2rem", "gutter-sm": "1rem", "gutter": "1.5rem" }, fontFamily: { "label-md": ["Hanken Grotesk"], "label-sm": ["Hanken Grotesk"], "headline-lg": ["Outfit"], "display-lg-mobile": ["Outfit"], "headline-xl-mobile": ["Outfit"], "headline-xl": ["Outfit"], "headline-md": ["Outfit"], "body-md": ["Hanken Grotesk"], "body-lg": ["Hanken Grotesk"], "body-sm": ["Hanken Grotesk"], "display-lg": ["Outfit"], "headline-sm": ["Outfit"], "label-lg": ["Hanken Grotesk"] }, fontSize: { "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }], "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "display-lg-mobile": ["38px", { "lineHeight": "46px", "letterSpacing": "-0.015em", "fontWeight": "300" }], "headline-xl-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "400" }], "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.015em", "fontWeight": "400" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.005em", "fontWeight": "500" }], "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }], "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }], "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }], "display-lg": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "300" }], "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "600" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-surface text-on-surface antialiased flex flex-col min-h-screen selection:bg-secondary-fixed selection:text-on-secondary-fixed"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(30,32,34,0.04)]"><div class="h-20 px-margin-mobile flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs min-w-0 flex-1"><button aria-label="Return to previous screen" class="w-11 h-11 flex items-center justify-center rounded-lg text-primary hover:bg-surface-container active:bg-surface-container-high transition-colors shrink-0 -ml-2" onclick="history.back()" type="button"><span class="material-symbols-outlined text-2xl">arrow_back</span></button><a href="#" class="inline-flex items-center shrink-0"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4wjmS2X_dpximuu9yqIsWMjHaPkd4pSxHU_FHaXIkatIb5GknBUJZImN8G0DW-ReQw0vM5ber1FW-5iGj_nuHFF6B5YUfOgOPUyNFdBvlb7r-b0MjJWCRWvj_O0t7__pyusUd4XsC48OLvQlipG2QUuFaN_3Il3H3FYspf8Zr2LSn51zTDmycD48ZFw2PJYn5lh5siCANzNUmTYefr_PAUzToQafeHydn-nbKy0vtTsBk0fBvMgEuw2-0-y9pRoaj" alt="Lakhalalaj Marble Logo" class="h-8 w-auto object-contain shrink-0" style="object-fit: contain; max-height: 44px; width: auto;"></a><div class="flex flex-col min-w-0 ml-1"><span class="font-headline-sm text-headline-sm text-primary tracking-tight truncate">Management Console</span><p class="font-body-sm text-[11px] leading-[14px] text-on-surface-variant truncate">Lakhalalaj Marble • Bistan</p></div></div><div class="flex items-center gap-space-xs shrink-0"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><button aria-label="Open Management Sidebar" class="w-11 h-11 flex items-center justify-center rounded-lg text-primary hover:bg-surface-container active:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-2xl">menu</span></button></div></div></header><main class="flex-1 flex flex-col relative w-full pt-20 pb-safe px-margin-mobile bg-surface"><div class="flex flex-col w-full pb-12">
+<!-- Architectural Seam Breadcrumb & Context -->
+<div class="flex items-center justify-between py-2 text-on-surface-variant font-label-sm uppercase tracking-widest">
+<div class="flex items-center gap-1.5 min-w-0 truncate">
+<span class="hover:text-primary transition-colors cursor-pointer">Admin</span>
+<span class="material-symbols-outlined text-xs text-outline">chevron_right</span>
+<span class="text-primary font-bold">Category Management</span>
+</div>
+<span class="hidden sm:inline-block px-2 py-0.5 rounded-lg bg-surface-container-high text-on-surface text-[10px] tracking-normal font-medium">Bistan Hub</span>
+</div>
+<!-- Shop Quick Switch Navigation (Tabs) -->
+<div class="mt-2 grid grid-cols-3 gap-1 p-1 bg-surface-container rounded-lg">
+<button class="py-2.5 px-2 rounded-lg bg-primary text-on-primary font-label-md text-center shadow-sm transition-all flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">category</span>
+<span class="truncate">Categories</span>
+</button>
+<button class="py-2.5 px-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high font-label-md text-center transition-all flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">inventory_2</span>
+<span class="truncate">Listings</span>
+</button>
+<button class="py-2.5 px-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high font-label-md text-center transition-all flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">storefront</span>
+<span class="truncate">Visit Shop</span>
+</button>
+</div>
+<!-- Operational Metric Strip & Action Toolbar -->
+<div class="mt-4 p-4 rounded-xl bg-surface-container-low flex flex-col gap-3 shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-2xl">layers</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-primary tracking-tight" id="live-cat-count">5 Active Categories</h2>
+<p class="font-body-sm text-on-surface-variant flex items-center gap-1.5">
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span id="live-product-count" class="">125 Total Cataloged Slabs</span>
+</p>
+</div>
+</div>
+<button class="px-3.5 py-2.5 rounded-lg bg-primary text-on-primary font-label-md flex items-center gap-1.5 shadow-md active:scale-95 transition-all" id="open-add-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span class="hidden xs:inline">New Category</span>
+<span class="xs:hidden">Add</span>
+</button>
+</div>
+<!-- Architectural Live Search / Filter -->
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full pl-9 pr-4 py-2 text-on-surface placeholder:text-on-surface-variant/60 font-body-sm bg-surface rounded-lg focus:outline-none shadow-sm focus:shadow-md transition-shadow" id="category-search-input" placeholder="Search architectural specimen categories..." type="text">
+</div>
+</div>
+<!-- Safe Deletion Warning Note -->
+<div class="mt-3 px-3 py-2 rounded-lg bg-surface-container flex items-start gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-secondary mt-0.5">info</span>
+<p class="font-body-sm text-[12px] leading-tight">
+      Category alterations take immediate effect across showroom kiosks. Deleting a category safely archives linked slabs to <strong class="text-on-surface font-semibold">Uncategorized</strong>.
+    </p>
+</div>
+<!-- Categories Card Grid / List Container -->
+<div class="mt-4 flex flex-col gap-3.5" id="category-cards-container">
+      <div class="category-card p-3.5 bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col gap-3" data-id="cat_bathroom" data-name="bathroom">
+        <div class="flex items-start gap-3">
+          <div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container shadow-inner">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4Ov9c6fgNUB9i_hnBk5I83ZTmJijjBWUtIb1PNMUpD9BOV2NrHfVl5NbgaNpGFPtw3d6T8zTT3zwsM8VmR7kwHPd4dOwp_ofYYBPs1u7tlVml35Yz8b-bua9XURq-FzgXCqXKekB0MrlGq8CkFFjsigR7uxmOlUJ7zR5JkTF_nOjfFlCgPJzde2_1M44JWSAeqBpYYmMLpW1k4d_l_cw2mgrqp7nfbrU8iSBlharOZ5MMyG2ptDk" alt="Bathroom Specimen" class="w-full h-full object-cover" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuC4Ov9c6fgNUB9i_hnBk5I83ZTmJijjBWUtIb1PNMUpD9BOV2NrHfVl5NbgaNpGFPtw3d6T8zTT3zwsM8VmR7kwHPd4dOwp_ofYYBPs1u7tlVml35Yz8b-bua9XURq-FzgXCqXKekB0MrlGq8CkFFjsigR7uxmOlUJ7zR5JkTF_nOjfFlCgPJzde2_1M44JWSAeqBpYYmMLpW1k4d_l_cw2mgrqp7nfbrU8iSBlharOZ5MMyG2ptDk'">
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-primary/75 text-on-primary font-label-sm text-[9px] backdrop-blur-xs">Slab</span>
+          </div>
+          
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <h3 class="font-headline-sm text-primary tracking-tight truncate">Bathroom</h3>
+              <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-[10px] shrink-0 font-bold">
+                24 listings
+              </span>
+            </div>
+            
+            <p class="font-body-sm text-on-surface-variant text-[12px] line-clamp-2 mt-1">
+              Honed and bookmatched non-porous marble slabs curated specifically for high-moisture master suites.
+            </p>
+          </div>
+        </div>
+
+        <!-- Seam Divider Action Bar -->
+        <div class="flex items-center justify-between pt-2.5 bg-surface-container-low -mx-3.5 -mb-3.5 px-3.5 py-2.5 rounded-b-xl">
+          <div class="flex items-center gap-1.5 text-on-surface-variant text-[11px] font-body-sm">
+            <span class="material-symbols-outlined text-[14px] text-secondary">verified</span>
+            <span class="">Active Specimen</span>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button type="button" class="btn-edit px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-md hover:bg-surface-container-high hover:text-primary transition-colors flex items-center gap-1 active:scale-95" data-id="cat_bathroom">
+              <span class="material-symbols-outlined text-[15px]">edit</span>
+              <span class="">Edit</span>
+            </button>
+            <button type="button" class="btn-delete w-8 h-8 rounded-lg bg-surface-container text-error hover:bg-error-container hover:text-on-error-container transition-colors flex items-center justify-center active:scale-95" data-id="cat_bathroom" data-name="Bathroom" aria-label="Delete Bathroom">
+              <span class="material-symbols-outlined text-[17px]">delete</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    
+      <div class="category-card p-3.5 bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col gap-3" data-id="cat_floor" data-name="floor">
+        <div class="flex items-start gap-3">
+          <div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container shadow-inner">
+            <img src="placeholder" data-alt="Top-down architectural view of wide Calacatta gold marble floor slabs installed in a minimalist luxury gallery with natural light casting soft stone reflections and crisp hairline seams." class="w-full h-full object-cover">
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-primary/75 text-on-primary font-label-sm text-[9px] backdrop-blur-xs">Slab</span>
+          </div>
+          
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <h3 class="font-headline-sm text-primary tracking-tight truncate">Floor</h3>
+              <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-[10px] shrink-0 font-bold">
+                38 listings
+              </span>
+            </div>
+            
+            <p class="font-body-sm text-on-surface-variant text-[12px] line-clamp-2 mt-1">
+              Large format Calacatta &amp; Statuario flooring with calibrated waterjet joints.
+            </p>
+          </div>
+        </div>
+
+        <!-- Seam Divider Action Bar -->
+        <div class="flex items-center justify-between pt-2.5 bg-surface-container-low -mx-3.5 -mb-3.5 px-3.5 py-2.5 rounded-b-xl">
+          <div class="flex items-center gap-1.5 text-on-surface-variant text-[11px] font-body-sm">
+            <span class="material-symbols-outlined text-[14px] text-secondary">verified</span>
+            <span class="">Active Specimen</span>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button type="button" class="btn-edit px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-md hover:bg-surface-container-high hover:text-primary transition-colors flex items-center gap-1 active:scale-95" data-id="cat_floor">
+              <span class="material-symbols-outlined text-[15px]">edit</span>
+              <span class="">Edit</span>
+            </button>
+            <button type="button" class="btn-delete w-8 h-8 rounded-lg bg-surface-container text-error hover:bg-error-container hover:text-on-error-container transition-colors flex items-center justify-center active:scale-95" data-id="cat_floor" data-name="Floor" aria-label="Delete Floor">
+              <span class="material-symbols-outlined text-[17px]">delete</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    
+      <div class="category-card p-3.5 bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col gap-3" data-id="cat_parking" data-name="parking">
+        <div class="flex items-start gap-3">
+          <div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container shadow-inner">
+            <img src="placeholder" data-alt="High-strength architectural vitrified paver driveway surface for luxury modern villa exterior with rich flamed granite texture, wet slate finish, and precise stone cuts." class="w-full h-full object-cover">
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-primary/75 text-on-primary font-label-sm text-[9px] backdrop-blur-xs">Slab</span>
+          </div>
+          
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <h3 class="font-headline-sm text-primary tracking-tight truncate">Parking</h3>
+              <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-[10px] shrink-0 font-bold">
+                18 listings
+              </span>
+            </div>
+            
+            <p class="font-body-sm text-on-surface-variant text-[12px] line-clamp-2 mt-1">
+              Heavy-duty 20mm vitrified pavers engineered for heavy vehicular load and slip resistance.
+            </p>
+          </div>
+        </div>
+
+        <!-- Seam Divider Action Bar -->
+        <div class="flex items-center justify-between pt-2.5 bg-surface-container-low -mx-3.5 -mb-3.5 px-3.5 py-2.5 rounded-b-xl">
+          <div class="flex items-center gap-1.5 text-on-surface-variant text-[11px] font-body-sm">
+            <span class="material-symbols-outlined text-[14px] text-secondary">verified</span>
+            <span class="">Active Specimen</span>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button type="button" class="btn-edit px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-md hover:bg-surface-container-high hover:text-primary transition-colors flex items-center gap-1 active:scale-95" data-id="cat_parking">
+              <span class="material-symbols-outlined text-[15px]">edit</span>
+              <span class="">Edit</span>
+            </button>
+            <button type="button" class="btn-delete w-8 h-8 rounded-lg bg-surface-container text-error hover:bg-error-container hover:text-on-error-container transition-colors flex items-center justify-center active:scale-95" data-id="cat_parking" data-name="Parking" aria-label="Delete Parking">
+              <span class="material-symbols-outlined text-[17px]">delete</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    
+      <div class="category-card p-3.5 bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col gap-3" data-id="cat_kitchen_wall" data-name="kitchen wall">
+        <div class="flex items-start gap-3">
+          <div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container shadow-inner">
+            <img src="placeholder" data-alt="Luxury modern kitchen splashback featuring handmade artisanal glazed ceramic subway tiles in cream bone tone with subtle handcrafted undulations under warm pendant lighting." class="w-full h-full object-cover">
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-primary/75 text-on-primary font-label-sm text-[9px] backdrop-blur-xs">Slab</span>
+          </div>
+          
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <h3 class="font-headline-sm text-primary tracking-tight truncate">Kitchen Wall</h3>
+              <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-[10px] shrink-0 font-bold">
+                29 listings
+              </span>
+            </div>
+            
+            <p class="font-body-sm text-on-surface-variant text-[12px] line-clamp-2 mt-1">
+              Glazed backsplash surfaces, heat-resistant quartz, and stain-proof monolithic backdrops.
+            </p>
+          </div>
+        </div>
+
+        <!-- Seam Divider Action Bar -->
+        <div class="flex items-center justify-between pt-2.5 bg-surface-container-low -mx-3.5 -mb-3.5 px-3.5 py-2.5 rounded-b-xl">
+          <div class="flex items-center gap-1.5 text-on-surface-variant text-[11px] font-body-sm">
+            <span class="material-symbols-outlined text-[14px] text-secondary">verified</span>
+            <span class="">Active Specimen</span>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button type="button" class="btn-edit px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-md hover:bg-surface-container-high hover:text-primary transition-colors flex items-center gap-1 active:scale-95" data-id="cat_kitchen_wall">
+              <span class="material-symbols-outlined text-[15px]">edit</span>
+              <span class="">Edit</span>
+            </button>
+            <button type="button" class="btn-delete w-8 h-8 rounded-lg bg-surface-container text-error hover:bg-error-container hover:text-on-error-container transition-colors flex items-center justify-center active:scale-95" data-id="cat_kitchen_wall" data-name="Kitchen Wall" aria-label="Delete Kitchen Wall">
+              <span class="material-symbols-outlined text-[17px]">delete</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    
+      <div class="category-card p-3.5 bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col gap-3" data-id="cat_granite" data-name="granite">
+        <div class="flex items-start gap-3">
+          <div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container shadow-inner">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAR0RDJY2hJLO8UKCU3OniZ2eoii2ruII_AQrnw1hSNGt74ICx8qydvaYsbujeS8I7ber0xcClyq4xYNy3XxxsAxyTdwanLmATTeRU_LohTaZFenlzAiepvidYewhOKfaY9WJxtRyvVIUs6XXzvxd8DWOgYQ3inmud0NKQ0dEis5ZPqOALDpK2fcUR3A-pVtAmgnLtxBREt-3tbE5K_OZeZP6XLhQ3Xcfq3Z7qNfLXo7Anq3HbsFAk" alt="Granite Specimen" class="w-full h-full object-cover" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuC4Ov9c6fgNUB9i_hnBk5I83ZTmJijjBWUtIb1PNMUpD9BOV2NrHfVl5NbgaNpGFPtw3d6T8zTT3zwsM8VmR7kwHPd4dOwp_ofYYBPs1u7tlVml35Yz8b-bua9XURq-FzgXCqXKekB0MrlGq8CkFFjsigR7uxmOlUJ7zR5JkTF_nOjfFlCgPJzde2_1M44JWSAeqBpYYmMLpW1k4d_l_cw2mgrqp7nfbrU8iSBlharOZ5MMyG2ptDk'">
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-primary/75 text-on-primary font-label-sm text-[9px] backdrop-blur-xs">Slab</span>
+          </div>
+          
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <h3 class="font-headline-sm text-primary tracking-tight truncate">Granite</h3>
+              <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-[10px] shrink-0 font-bold">
+                16 listings
+              </span>
+            </div>
+            
+            <p class="font-body-sm text-on-surface-variant text-[12px] line-clamp-2 mt-1">
+              Extremely dense igneous stone featuring polished Black Galaxy and honed Absolute Black specimens.
+            </p>
+          </div>
+        </div>
+
+        <!-- Seam Divider Action Bar -->
+        <div class="flex items-center justify-between pt-2.5 bg-surface-container-low -mx-3.5 -mb-3.5 px-3.5 py-2.5 rounded-b-xl">
+          <div class="flex items-center gap-1.5 text-on-surface-variant text-[11px] font-body-sm">
+            <span class="material-symbols-outlined text-[14px] text-secondary">verified</span>
+            <span class="">Active Specimen</span>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button type="button" class="btn-edit px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-md hover:bg-surface-container-high hover:text-primary transition-colors flex items-center gap-1 active:scale-95" data-id="cat_granite">
+              <span class="material-symbols-outlined text-[15px]">edit</span>
+              <span class="">Edit</span>
+            </button>
+            <button type="button" class="btn-delete w-8 h-8 rounded-lg bg-surface-container text-error hover:bg-error-container hover:text-on-error-container transition-colors flex items-center justify-center active:scale-95" data-id="cat_granite" data-name="Granite" aria-label="Delete Granite">
+              <span class="material-symbols-outlined text-[17px]">delete</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+<!-- Modal Backdrop & Architectural Form Dialog -->
+<div class="fixed inset-0 z-50 bg-primary/60 backdrop-blur-sm hidden items-center justify-center p-4" id="modal-backdrop">
+<div class="bg-surface-container-lowest w-full max-w-md rounded-xl p-5 shadow-2xl flex flex-col max-h-[92vh] overflow-y-auto transform transition-all scale-95 opacity-0" id="modal-container">
+<!-- Modal Header -->
+<div class="flex items-center justify-between pb-3">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]" id="modal-icon-indicator">palette</span>
+</div>
+<h3 class="font-headline-sm text-primary tracking-tight" id="modal-title">Add New Category</h3>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors" id="close-modal-btn" type="button">
+<span class="material-symbols-outlined text-xl">close</span>
+</button>
+</div>
+<form class="flex flex-col gap-4 mt-2" id="category-form">
+<input id="form-category-id" type="hidden" value="">
+<!-- Category Title -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-on-surface uppercase tracking-wider text-[11px]" for="form-category-name">Category Name *</label>
+<input class="px-3 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:bg-surface shadow-inner transition-all" id="form-category-name" placeholder="e.g., Bookmatched Onyx, Exterior Pavers" required="" type="text">
+</div>
+<!-- Associated Listings Count (Manual/Initial) -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-on-surface uppercase tracking-wider text-[11px]" for="form-category-count">Associated Listings Count</label>
+<input class="px-3 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:bg-surface shadow-inner transition-all" id="form-category-count" min="0" type="number" value="0">
+</div>
+<!-- Cover Image Specifier / Preset Picker -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-on-surface uppercase tracking-wider text-[11px]">Cover Visual Specification</label>
+<div class="flex flex-col gap-2">
+<!-- Preview Box -->
+<div class="relative w-full h-32 rounded-lg bg-surface-container overflow-hidden flex items-center justify-center shadow-inner" id="form-cover-preview">
+<img alt="Specimen Preview" class="w-full h-full object-cover hidden" id="form-cover-img" src="">
+<div class="flex flex-col items-center justify-center gap-1 text-on-surface-variant" id="form-cover-empty">
+<span class="material-symbols-outlined text-3xl">add_photo_alternate</span>
+<span class="font-body-sm text-[12px]">Choose a slab image below or enter URL</span>
+</div>
+</div>
+<!-- Custom URL Input -->
+<input class="px-3 py-2 text-on-surface font-body-sm bg-surface-container-low rounded-lg focus:outline-none focus:bg-surface" id="form-cover-url" placeholder="Paste custom image URL or select preset below..." type="text">
+<!-- Preset Swatches -->
+<div class="flex items-center gap-2 overflow-x-auto py-1">
+<button class="preset-choice flex-shrink-0 px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm hover:bg-surface-container-high transition-colors text-left flex items-center gap-1.5" data-preset="https://lh3.googleusercontent.com/aida-public/AB6AXuC4Ov9c6fgNUB9i_hnBk5I83ZTmJijjBWUtIb1PNMUpD9BOV2NrHfVl5NbgaNpGFPtw3d6T8zTT3zwsM8VmR7kwHPd4dOwp_ofYYBPs1u7tlVml35Yz8b-bua9XURq-FzgXCqXKekB0MrlGq8CkFFjsigR7uxmOlUJ7zR5JkTF_nOjfFlCgPJzde2_1M44JWSAeqBpYYmMLpW1k4d_l_cw2mgrqp7nfbrU8iSBlharOZ5MMyG2ptDk" type="button">
+<span class="w-3.5 h-3.5 rounded-full bg-surface-variant"></span>
+<span class="">Statuario Bathroom</span>
+</button>
+<button class="preset-choice flex-shrink-0 px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm hover:bg-surface-container-high transition-colors text-left flex items-center gap-1.5" data-preset="https://lh3.googleusercontent.com/aida-public/AB6AXuAR0RDJY2hJLO8UKCU3OniZ2eoii2ruII_AQrnw1hSNGt74ICx8qydvaYsbujeS8I7ber0xcClyq4xYNy3XxxsAxyTdwanLmATTeRU_LohTaZFenlzAiepvidYewhOKfaY9WJxtRyvVIUs6XXzvxd8DWOgYQ3inmud0NKQ0dEis5ZPqOALDpK2fcUR3A-pVtAmgnLtxBREt-3tbE5K_OZeZP6XLhQ3Xcfq3Z7qNfLXo7Anq3HbsFAk" type="button">
+<span class="w-3.5 h-3.5 rounded-full bg-primary-container"></span>
+<span class="">Galaxy Granite</span>
+</button>
+<button class="preset-choice flex-shrink-0 px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm hover:bg-surface-container-high transition-colors text-left flex items-center gap-1.5" data-preset="placeholder-calacatta" type="button">
+<span class="w-3.5 h-3.5 rounded-full bg-surface-dim"></span>
+<span class="">Calacatta Slab</span>
+</button>
+<button class="preset-choice flex-shrink-0 px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm hover:bg-surface-container-high transition-colors text-left flex items-center gap-1.5" data-preset="placeholder-paver" type="button">
+<span class="w-3.5 h-3.5 rounded-full bg-outline-variant"></span>
+<span class="">Vitrified Paver</span>
+</button>
+<button class="preset-choice flex-shrink-0 px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm hover:bg-surface-container-high transition-colors text-left flex items-center gap-1.5" data-preset="placeholder-subway" type="button">
+<span class="w-3.5 h-3.5 rounded-full bg-secondary-fixed"></span>
+<span class="">Subway Glazed</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Description Note -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-on-surface uppercase tracking-wider text-[11px]" for="form-category-desc">Architectural Description (Optional)</label>
+<textarea class="px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm focus:outline-none focus:bg-surface shadow-inner resize-none" id="form-category-desc" placeholder="Quarry grade, mineral composition, slip resistance ratings..." rows="2"></textarea>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center justify-end gap-2 pt-2">
+<button class="px-4 py-2.5 rounded-lg text-on-surface font-label-md hover:bg-surface-container transition-colors" id="cancel-modal-btn" type="button">
+            Cancel
+          </button>
+<button class="px-5 py-2.5 rounded-lg bg-primary text-on-primary font-label-md shadow-md hover:bg-primary-container active:scale-95 transition-all flex items-center gap-1.5" type="submit">
+<span class="material-symbols-outlined text-[18px]">check</span>
+<span class="">Save Category</span>
+</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Delete Confirmation Custom Modal -->
+<div class="fixed inset-0 z-50 bg-primary/60 backdrop-blur-sm hidden items-center justify-center p-4" id="delete-modal">
+<div class="bg-surface-container-lowest w-full max-w-sm rounded-xl p-5 shadow-2xl flex flex-col gap-3">
+<div class="w-12 h-12 rounded-full bg-error-container text-on-error-container flex items-center justify-center mx-auto">
+<span class="material-symbols-outlined text-2xl">warning</span>
+</div>
+<div class="text-center">
+<h3 class="font-headline-sm text-primary tracking-tight">Delete Category?</h3>
+<p class="mt-1 font-body-sm text-on-surface-variant">
+          Are you sure you want to remove <span class="font-bold text-on-surface" id="delete-category-target-name"></span>?
+        </p>
+<div class="mt-3 p-2.5 rounded-lg bg-surface-container text-left text-on-surface-variant font-body-sm text-[12px] flex items-start gap-2">
+<span class="material-symbols-outlined text-secondary text-[16px] shrink-0 mt-0.5">swap_horiz</span>
+<span class="">All associated slabs will be reassigned to the <strong class="text-on-surface">Uncategorized</strong> stock pool.</span>
+</div>
+</div>
+<div class="flex items-center gap-2 mt-2">
+<button class="flex-1 py-2.5 rounded-lg bg-surface-container text-on-surface font-label-md hover:bg-surface-container-high transition-colors" id="cancel-delete-btn" type="button">
+          Keep It
+        </button>
+<button class="flex-1 py-2.5 rounded-lg bg-error text-on-error font-label-md shadow hover:opacity-90 transition-opacity" id="confirm-delete-btn" type="button">
+          Confirm Delete
+        </button>
+</div>
+</div>
+</div>
+<!-- Empty State (Shown when search/filter has zero results) -->
+<div class="hidden flex-col items-center justify-center p-8 text-center bg-surface-container-lowest rounded-xl shadow-sm mt-2" id="empty-state">
+<div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-3xl">inventory_2</span>
+</div>
+<h3 class="font-headline-sm text-primary mt-3">No matching categories found</h3>
+<p class="font-body-sm text-on-surface-variant max-w-xs mt-1">Adjust your search term or initialize a new specimen category for your marble showroom.</p>
+<button class="mt-4 px-4 py-2 rounded-lg bg-primary text-on-primary font-label-md flex items-center gap-1.5 shadow" id="empty-add-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span class="">Add Category</span>
+</button>
+</div>
+</div>
+<script>
+(function() {
+  const STORAGE_KEY = 'lakhalalaj_marble_categories_v2';
+
+  const DEFAULT_CATEGORIES = [
+    {
+      id: 'cat_bathroom',
+      name: 'Bathroom',
+      cover: 'https://lh3.googleusercontent.com/aida-public/AB6AXuC4Ov9c6fgNUB9i_hnBk5I83ZTmJijjBWUtIb1PNMUpD9BOV2NrHfVl5NbgaNpGFPtw3d6T8zTT3zwsM8VmR7kwHPd4dOwp_ofYYBPs1u7tlVml35Yz8b-bua9XURq-FzgXCqXKekB0MrlGq8CkFFjsigR7uxmOlUJ7zR5JkTF_nOjfFlCgPJzde2_1M44JWSAeqBpYYmMLpW1k4d_l_cw2mgrqp7nfbrU8iSBlharOZ5MMyG2ptDk',
+      coverType: 'asset',
+      listings: 24,
+      desc: 'Honed and bookmatched non-porous marble slabs curated specifically for high-moisture master suites.'
+    },
+    {
+      id: 'cat_floor',
+      name: 'Floor',
+      cover: 'placeholder',
+      coverType: 'placeholder',
+      placeholderAlt: 'Top-down architectural view of wide Calacatta gold marble floor slabs installed in a minimalist luxury gallery with natural light casting soft stone reflections and crisp hairline seams.',
+      listings: 38,
+      desc: 'Large format Calacatta & Statuario flooring with calibrated waterjet joints.'
+    },
+    {
+      id: 'cat_parking',
+      name: 'Parking',
+      cover: 'placeholder',
+      coverType: 'placeholder',
+      placeholderAlt: 'High-strength architectural vitrified paver driveway surface for luxury modern villa exterior with rich flamed granite texture, wet slate finish, and precise stone cuts.',
+      listings: 18,
+      desc: 'Heavy-duty 20mm vitrified pavers engineered for heavy vehicular load and slip resistance.'
+    },
+    {
+      id: 'cat_kitchen_wall',
+      name: 'Kitchen Wall',
+      cover: 'placeholder',
+      coverType: 'placeholder',
+      placeholderAlt: 'Luxury modern kitchen splashback featuring handmade artisanal glazed ceramic subway tiles in cream bone tone with subtle handcrafted undulations under warm pendant lighting.',
+      listings: 29,
+      desc: 'Glazed backsplash surfaces, heat-resistant quartz, and stain-proof monolithic backdrops.'
+    },
+    {
+      id: 'cat_granite',
+      name: 'Granite',
+      cover: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAR0RDJY2hJLO8UKCU3OniZ2eoii2ruII_AQrnw1hSNGt74ICx8qydvaYsbujeS8I7ber0xcClyq4xYNy3XxxsAxyTdwanLmATTeRU_LohTaZFenlzAiepvidYewhOKfaY9WJxtRyvVIUs6XXzvxd8DWOgYQ3inmud0NKQ0dEis5ZPqOALDpK2fcUR3A-pVtAmgnLtxBREt-3tbE5K_OZeZP6XLhQ3Xcfq3Z7qNfLXo7Anq3HbsFAk',
+      coverType: 'asset',
+      listings: 16,
+      desc: 'Extremely dense igneous stone featuring polished Black Galaxy and honed Absolute Black specimens.'
+    }
+  ];
+
+  let categories = [];
+  let pendingDeleteId = null;
+
+  function loadCategories() {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        categories = JSON.parse(stored);
+      } else {
+        categories = [...DEFAULT_CATEGORIES];
+        saveCategories();
+      }
+    } catch (e) {
+      categories = [...DEFAULT_CATEGORIES];
+    }
+  }
+
+  function saveCategories() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(categories));
+    } catch (e) {
+      console.warn('LocalStorage error:', e);
+    }
+    updateCounters();
+  }
+
+  function updateCounters() {
+    const totalCount = categories.length;
+    const totalListings = categories.reduce((sum, item) => sum + (parseInt(item.listings, 10) || 0), 0);
+    
+    const countEl = document.getElementById('live-cat-count');
+    const prodEl = document.getElementById('live-product-count');
+    if (countEl) countEl.textContent = `${totalCount} Total Categories`;
+    if (prodEl) prodEl.textContent = `${totalListings} Active Cataloged Slabs`;
+  }
+
+  function renderCategoryCard(cat) {
+    let imageMarkup = '';
+    if (cat.coverType === 'placeholder' || cat.cover === 'placeholder') {
+      const altText = cat.placeholderAlt || `${cat.name} architectural stone specimen slab texture`;
+      imageMarkup = `<img src="placeholder" data-alt="${altText}" class="w-full h-full object-cover">`;
+    } else if (cat.cover && cat.cover.startsWith('{{DATA:IMAGE:')) {
+      imageMarkup = `<img src="${cat.cover}" alt="${cat.name} Category Specimen" class="w-full h-full object-cover">`;
+    } else if (cat.cover && cat.cover.length > 5) {
+      imageMarkup = `<img src="${cat.cover}" alt="${cat.name} Specimen" class="w-full h-full object-cover" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuC4Ov9c6fgNUB9i_hnBk5I83ZTmJijjBWUtIb1PNMUpD9BOV2NrHfVl5NbgaNpGFPtw3d6T8zTT3zwsM8VmR7kwHPd4dOwp_ofYYBPs1u7tlVml35Yz8b-bua9XURq-FzgXCqXKekB0MrlGq8CkFFjsigR7uxmOlUJ7zR5JkTF_nOjfFlCgPJzde2_1M44JWSAeqBpYYmMLpW1k4d_l_cw2mgrqp7nfbrU8iSBlharOZ5MMyG2ptDk'">`;
+    } else {
+      imageMarkup = `<div class="w-full h-full bg-surface-container-high flex items-center justify-center text-outline"><span class="material-symbols-outlined text-2xl">texture</span></div>`;
+    }
+
+    return `
+      <div class="category-card p-3.5 bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col gap-3" data-id="${cat.id}" data-name="${cat.name.toLowerCase()}">
+        <div class="flex items-start gap-3">
+          <div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container shadow-inner">
+            ${imageMarkup}
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-primary/75 text-on-primary font-label-sm text-[9px] backdrop-blur-xs">Slab</span>
+          </div>
+          
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <h3 class="font-headline-sm text-primary tracking-tight truncate">${cat.name}</h3>
+              <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-[10px] shrink-0 font-bold">
+                ${cat.listings} listings
+              </span>
+            </div>
+            
+            <p class="font-body-sm text-on-surface-variant text-[12px] line-clamp-2 mt-1">
+              ${cat.desc || 'Standard showroom display collection for premium residential & commercial projects.'}
+            </p>
+          </div>
+        </div>
+
+        <!-- Seam Divider Action Bar -->
+        <div class="flex items-center justify-between pt-2.5 bg-surface-container-low -mx-3.5 -mb-3.5 px-3.5 py-2.5 rounded-b-xl">
+          <div class="flex items-center gap-1.5 text-on-surface-variant text-[11px] font-body-sm">
+            <span class="material-symbols-outlined text-[14px] text-secondary">verified</span>
+            <span>Active Specimen</span>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button type="button" class="btn-edit px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-md hover:bg-surface-container-high hover:text-primary transition-colors flex items-center gap-1 active:scale-95" data-id="${cat.id}">
+              <span class="material-symbols-outlined text-[15px]">edit</span>
+              <span>Edit</span>
+            </button>
+            <button type="button" class="btn-delete w-8 h-8 rounded-lg bg-surface-container text-error hover:bg-error-container hover:text-on-error-container transition-colors flex items-center justify-center active:scale-95" data-id="${cat.id}" data-name="${cat.name}" aria-label="Delete ${cat.name}">
+              <span class="material-symbols-outlined text-[17px]">delete</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderList(filteredCategories) {
+    const container = document.getElementById('category-cards-container');
+    const emptyState = document.getElementById('empty-state');
+    const listToRender = filteredCategories !== undefined ? filteredCategories : categories;
+
+    if (!container) return;
+
+    if (listToRender.length === 0) {
+      container.innerHTML = '';
+      if (emptyState) emptyState.classList.remove('hidden');
+    } else {
+      if (emptyState) emptyState.classList.add('hidden');
+      container.innerHTML = listToRender.map(renderCategoryCard).join('');
+    }
+
+    attachCardEventListeners();
+  }
+
+  function attachCardEventListeners() {
+    document.querySelectorAll('.btn-edit').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const catId = btn.getAttribute('data-id');
+        openEditModal(catId);
+      });
+    });
+
+    document.querySelectorAll('.btn-delete').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const catId = btn.getAttribute('data-id');
+        const catName = btn.getAttribute('data-name');
+        openDeleteModal(catId, catName);
+      });
+    });
+  }
+
+  // Search logic
+  const searchInput = document.getElementById('category-search-input');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.trim().toLowerCase();
+      if (!query) {
+        renderList(categories);
+      } else {
+        const filtered = categories.filter(c => 
+          c.name.toLowerCase().includes(query) || 
+          (c.desc && c.desc.toLowerCase().includes(query))
+        );
+        renderList(filtered);
+      }
+    });
+  }
+
+  // Modal Open/Close Controls
+  const modalBackdrop = document.getElementById('modal-backdrop');
+  const modalContainer = document.getElementById('modal-container');
+  const modalTitle = document.getElementById('modal-title');
+  const formCategoryId = document.getElementById('form-category-id');
+  const formCategoryName = document.getElementById('form-category-name');
+  const formCategoryCount = document.getElementById('form-category-count');
+  const formCategoryDesc = document.getElementById('form-category-desc');
+  const formCoverUrl = document.getElementById('form-cover-url');
+  const formCoverImg = document.getElementById('form-cover-img');
+  const formCoverEmpty = document.getElementById('form-cover-empty');
+
+  function updateCoverPreview(url) {
+    if (!url || url.trim() === '') {
+      formCoverImg.classList.add('hidden');
+      formCoverImg.src = '';
+      formCoverEmpty.classList.remove('hidden');
+    } else if (url === 'placeholder-calacatta') {
+      formCoverImg.src = 'placeholder';
+      formCoverImg.setAttribute('data-alt', 'Calacatta marble slab with golden veins and crystalline background');
+      formCoverImg.classList.remove('hidden');
+      formCoverEmpty.classList.add('hidden');
+    } else if (url === 'placeholder-paver') {
+      formCoverImg.src = 'placeholder';
+      formCoverImg.setAttribute('data-alt', 'Heavy vitrified exterior paver surface with flamed slate finish');
+      formCoverImg.classList.remove('hidden');
+      formCoverEmpty.classList.add('hidden');
+    } else if (url === 'placeholder-subway') {
+      formCoverImg.src = 'placeholder';
+      formCoverImg.setAttribute('data-alt', 'Subway glazed wall tile surface with soft specular highlight');
+      formCoverImg.classList.remove('hidden');
+      formCoverEmpty.classList.add('hidden');
+    } else {
+      formCoverImg.src = url;
+      formCoverImg.classList.remove('hidden');
+      formCoverEmpty.classList.add('hidden');
+    }
+  }
+
+  if (formCoverUrl) {
+    formCoverUrl.addEventListener('input', (e) => {
+      updateCoverPreview(e.target.value);
+    });
+  }
+
+  document.querySelectorAll('.preset-choice').forEach(button => {
+    button.addEventListener('click', () => {
+      const preset = button.getAttribute('data-preset');
+      formCoverUrl.value = preset;
+      updateCoverPreview(preset);
+    });
+  });
+
+  function openAddModal() {
+    formCategoryId.value = '';
+    formCategoryName.value = '';
+    formCategoryCount.value = '0';
+    formCategoryDesc.value = '';
+    formCoverUrl.value = 'https://lh3.googleusercontent.com/aida-public/AB6AXuC4Ov9c6fgNUB9i_hnBk5I83ZTmJijjBWUtIb1PNMUpD9BOV2NrHfVl5NbgaNpGFPtw3d6T8zTT3zwsM8VmR7kwHPd4dOwp_ofYYBPs1u7tlVml35Yz8b-bua9XURq-FzgXCqXKekB0MrlGq8CkFFjsigR7uxmOlUJ7zR5JkTF_nOjfFlCgPJzde2_1M44JWSAeqBpYYmMLpW1k4d_l_cw2mgrqp7nfbrU8iSBlharOZ5MMyG2ptDk';
+    updateCoverPreview('https://lh3.googleusercontent.com/aida-public/AB6AXuC4Ov9c6fgNUB9i_hnBk5I83ZTmJijjBWUtIb1PNMUpD9BOV2NrHfVl5NbgaNpGFPtw3d6T8zTT3zwsM8VmR7kwHPd4dOwp_ofYYBPs1u7tlVml35Yz8b-bua9XURq-FzgXCqXKekB0MrlGq8CkFFjsigR7uxmOlUJ7zR5JkTF_nOjfFlCgPJzde2_1M44JWSAeqBpYYmMLpW1k4d_l_cw2mgrqp7nfbrU8iSBlharOZ5MMyG2ptDk');
+    
+    modalTitle.textContent = 'Add New Category';
+    showModal();
+  }
+
+  function openEditModal(id) {
+    const cat = categories.find(c => c.id === id);
+    if (!cat) return;
+
+    formCategoryId.value = cat.id;
+    formCategoryName.value = cat.name;
+    formCategoryCount.value = cat.listings || 0;
+    formCategoryDesc.value = cat.desc || '';
+    formCoverUrl.value = cat.cover || '';
+    updateCoverPreview(cat.cover);
+
+    modalTitle.textContent = 'Edit Category';
+    showModal();
+  }
+
+  function showModal() {
+    modalBackdrop.classList.remove('hidden');
+    modalBackdrop.classList.add('flex');
+    setTimeout(() => {
+      modalContainer.classList.remove('scale-95', 'opacity-0');
+      modalContainer.classList.add('scale-100', 'opacity-100');
+    }, 10);
+    formCategoryName.focus();
+  }
+
+  function hideModal() {
+    modalContainer.classList.add('scale-95', 'opacity-0');
+    modalContainer.classList.remove('scale-100', 'opacity-100');
+    setTimeout(() => {
+      modalBackdrop.classList.add('hidden');
+      modalBackdrop.classList.remove('flex');
+    }, 150);
+  }
+
+  document.getElementById('open-add-btn')?.addEventListener('click', openAddModal);
+  document.getElementById('empty-add-btn')?.addEventListener('click', openAddModal);
+  document.getElementById('close-modal-btn')?.addEventListener('click', hideModal);
+  document.getElementById('cancel-modal-btn')?.addEventListener('click', hideModal);
+
+  modalBackdrop?.addEventListener('click', (e) => {
+    if (e.target === modalBackdrop) hideModal();
+  });
+
+  // Form Submission
+  const categoryForm = document.getElementById('category-form');
+  if (categoryForm) {
+    categoryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = formCategoryId.value;
+      const name = formCategoryName.value.trim();
+      const count = parseInt(formCategoryCount.value, 10) || 0;
+      const desc = formCategoryDesc.value.trim();
+      const coverVal = formCoverUrl.value.trim();
+
+      let cover = coverVal;
+      let coverType = 'url';
+      let placeholderAlt = '';
+
+      if (coverVal === 'placeholder-calacatta') {
+        cover = 'placeholder';
+        coverType = 'placeholder';
+        placeholderAlt = 'Calacatta marble slab with golden veins and natural light';
+      } else if (coverVal === 'placeholder-paver') {
+        cover = 'placeholder';
+        coverType = 'placeholder';
+        placeholderAlt = 'Heavy vitrified paver driveway stone with flamed charcoal finish';
+      } else if (coverVal === 'placeholder-subway') {
+        cover = 'placeholder';
+        coverType = 'placeholder';
+        placeholderAlt = 'Artisanal handmade subway glazed wall tiles under warm architectural light';
+      } else if (coverVal.startsWith('{{DATA:IMAGE:')) {
+        cover = coverVal;
+        coverType = 'asset';
+      } else if (!coverVal) {
+        cover = 'https://lh3.googleusercontent.com/aida-public/AB6AXuC4Ov9c6fgNUB9i_hnBk5I83ZTmJijjBWUtIb1PNMUpD9BOV2NrHfVl5NbgaNpGFPtw3d6T8zTT3zwsM8VmR7kwHPd4dOwp_ofYYBPs1u7tlVml35Yz8b-bua9XURq-FzgXCqXKekB0MrlGq8CkFFjsigR7uxmOlUJ7zR5JkTF_nOjfFlCgPJzde2_1M44JWSAeqBpYYmMLpW1k4d_l_cw2mgrqp7nfbrU8iSBlharOZ5MMyG2ptDk';
+        coverType = 'asset';
+      }
+
+      if (id) {
+        // Edit existing
+        const idx = categories.findIndex(c => c.id === id);
+        if (idx !== -1) {
+          categories[idx].name = name;
+          categories[idx].listings = count;
+          categories[idx].desc = desc;
+          categories[idx].cover = cover;
+          categories[idx].coverType = coverType;
+          if (placeholderAlt) categories[idx].placeholderAlt = placeholderAlt;
+        }
+      } else {
+        // Add new category
+        const newCat = {
+          id: 'cat_' + Date.now(),
+          name,
+          listings: count,
+          desc,
+          cover,
+          coverType,
+          placeholderAlt: placeholderAlt || `${name} luxury architectural stone surface`
+        };
+        categories.unshift(newCat);
+      }
+
+      saveCategories();
+      renderList(categories);
+      hideModal();
+
+      // Clear search if present
+      if (searchInput) searchInput.value = '';
+    });
+  }
+
+  // Custom Delete Modal Logic
+  const deleteModal = document.getElementById('delete-modal');
+  const deleteTargetName = document.getElementById('delete-category-target-name');
+  const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+  const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+
+  function openDeleteModal(id, name) {
+    pendingDeleteId = id;
+    if (deleteTargetName) deleteTargetName.textContent = `"${name}"`;
+    if (deleteModal) {
+      deleteModal.classList.remove('hidden');
+      deleteModal.classList.add('flex');
+    }
+  }
+
+  function hideDeleteModal() {
+    pendingDeleteId = null;
+    if (deleteModal) {
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+    }
+  }
+
+  cancelDeleteBtn?.addEventListener('click', hideDeleteModal);
+  deleteModal?.addEventListener('click', (e) => {
+    if (e.target === deleteModal) hideDeleteModal();
+  });
+
+  confirmDeleteBtn?.addEventListener('click', () => {
+    if (!pendingDeleteId) return;
+    categories = categories.filter(c => c.id !== pendingDeleteId);
+    saveCategories();
+    renderList(categories);
+    hideDeleteModal();
+  });
+
+  // Initialize
+  loadCategories();
+  renderList(categories);
+})();
+</script></main>
+
+</body></html>

@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.vercel/
+.data/
+.aistudio/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+*.zip
+.env*
+!.env.example
+

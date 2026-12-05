@@ -1,0 +1,647 @@
+<!DOCTYPE html><html class="h-full" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_stack" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary-container": "#1e2022", "secondary-container": "#fed892", "on-surface": "#1c1c18", "error-container": "#ffdad6", "on-secondary": "#ffffff", "surface-tint": "#5d5e61", "on-tertiary": "#ffffff", "primary": "#06080a", "primary-fixed": "#e2e2e5", "on-primary-fixed": "#1a1c1e", "on-surface-variant": "#44474a", "tertiary": "#05080c", "outline": "#75777a", "background": "#fcf9f3", "secondary-fixed-dim": "#e6c27e", "on-tertiary-container": "#85878d", "tertiary-fixed-dim": "#c4c6cc", "tertiary-fixed": "#e0e2e8", "error": "#ba1a1a", "on-error": "#ffffff", "surface-dim": "#dcdad4", "surface-container-highest": "#e5e2dc", "inverse-on-surface": "#f3f0ea", "inverse-surface": "#31302d", "surface-container-low": "#f6f3ed", "on-secondary-container": "#785d24", "on-error-container": "#93000a", "surface": "#fcf9f3", "surface-container": "#f1eee7", "on-primary-fixed-variant": "#454749", "secondary-fixed": "#ffdea4", "primary-fixed-dim": "#c6c6c9", "on-tertiary-fixed": "#181c20", "on-secondary-fixed-variant": "#5b430a", "on-primary-container": "#86878a", "on-tertiary-fixed-variant": "#44474c", "surface-container-lowest": "#ffffff", "on-secondary-fixed": "#261900", "outline-variant": "#c5c6ca", "surface-bright": "#fcf9f3", "on-primary": "#ffffff", "on-background": "#1c1c18", "inverse-primary": "#c6c6c9", "surface-container-high": "#ebe8e2", "tertiary-container": "#1d2024", "secondary": "#755a21", "surface-variant": "#e5e2dc" }, borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, spacing: { "margin-desktop": "4rem", "space-xs": "0.25rem", "space-lg": "1.5rem", "space-xl": "2.5rem", "gutter-lg": "2.5rem", "space-md": "1rem", "margin-mobile": "1.25rem", "space-sm": "0.5rem", "margin": "2rem", "gutter-sm": "1rem", "gutter": "1.5rem" }, fontFamily: { "label-md": ["Hanken Grotesk"], "label-sm": ["Hanken Grotesk"], "headline-lg": ["Outfit"], "display-lg-mobile": ["Outfit"], "headline-xl-mobile": ["Outfit"], "headline-xl": ["Outfit"], "headline-md": ["Outfit"], "body-md": ["Hanken Grotesk"], "body-lg": ["Hanken Grotesk"], "body-sm": ["Hanken Grotesk"], "display-lg": ["Outfit"], "headline-sm": ["Outfit"], "label-lg": ["Hanken Grotesk"] }, fontSize: { "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }], "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "display-lg-mobile": ["38px", { "lineHeight": "46px", "letterSpacing": "-0.015em", "fontWeight": "300" }], "headline-xl-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "400" }], "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.015em", "fontWeight": "400" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.005em", "fontWeight": "500" }], "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }], "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }], "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }], "display-lg": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "300" }], "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "600" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-surface text-on-surface antialiased flex flex-col min-h-screen selection:bg-secondary-fixed selection:text-on-secondary-fixed"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(30,32,34,0.04)]"><div class="h-20 px-margin-mobile flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs min-w-0 flex-1"><button aria-label="Return to previous screen" class="w-11 h-11 flex items-center justify-center rounded-lg text-primary hover:bg-surface-container active:bg-surface-container-high transition-colors shrink-0 -ml-2" onclick="history.back()" type="button"><span class="material-symbols-outlined text-2xl">arrow_back</span></button><a href="#" onclick="notifyHomeRedirect(); return false;" class="shrink-0 flex items-center inline-flex"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxgo57xUGMdDdVM9gQbLUWU6Nicqtaa1V2hleusszRz_8C_Dof1m3WUUqVdGAS_ucow7inY6nBmnFRqNavMTQD-uSMojeL4pdodcFxXTsTXg79PAPswc0MFG3SAotTu6-Rb0jaVUWlNbU-0jxAVeao7Ys5Vk9I5aDraFaJIigy7zkjhjQwoJzJngjI93z8_pW-PTVebvfi1rruhlySrV-oFuHVEhXPwAUVhzMLaxL2l3tZbhelK3VPzKoFFBwQpEmP" alt="Lakhalalaj Marble Logo" class="h-10 w-auto object-contain shrink-0" style="object-fit: contain; max-height: 44px; width: auto;"></a><div class="flex flex-col min-w-0 ml-1"><span class="font-headline-sm text-headline-sm text-primary tracking-tight truncate">Slab Inspector</span><p class="font-body-sm text-[11px] leading-[14px] text-on-surface-variant truncate">Lakhalalaj Marble • Bistan</p></div></div><div class="flex items-center gap-space-xs shrink-0"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><button aria-label="Open Management Sidebar" class="w-11 h-11 flex items-center justify-center rounded-lg text-primary hover:bg-surface-container active:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-2xl">menu</span></button></div></div></header><main class="flex-1 flex flex-col relative w-full pt-20 pb-safe px-margin-mobile bg-surface"><div class="flex flex-col w-full pb-12 space-y-6">
+<!-- Top Decorative Identity Banner -->
+<div class="relative w-full rounded-xl bg-gradient-to-br from-primary-container via-surface-container-high to-surface-container p-5 overflow-hidden shadow-sm">
+<div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-secondary/10 blur-2xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col space-y-2">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary font-label-sm text-label-sm tracking-wider uppercase">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+          Owner Console · Overview
+        </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+          Bhangawanpura Rd, Bistan
+        </span>
+</div>
+<h1 class="font-headline-xl-mobile text-headline-xl-mobile text-on-surface tracking-tight">Shop Content Dashboard</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Real-time audit of cataloged slabs, showroom imagery &amp; category distributions.</p>
+</div>
+</div>
+<!-- Quick Action Pills Navigation Bar -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+<button class="nav-pill inline-flex items-center gap-2 px-4 py-2 rounded-full font-label-md text-label-md shrink-0 transition-all bg-primary-container text-on-primary shadow-sm" id="nav-dashboard" onclick="switchTab('dashboard')" type="button">
+<span class="material-symbols-outlined text-[18px]">space_dashboard</span>
+      Dashboard
+    </button>
+<button class="nav-pill inline-flex items-center gap-2 px-4 py-2 rounded-full font-label-md text-label-md shrink-0 transition-all bg-surface-container text-on-surface hover:bg-surface-container-high" id="nav-categories" onclick="switchTab('categories')" type="button">
+<span class="material-symbols-outlined text-[18px]">collections_bookmark</span>
+      Manage Categories
+    </button>
+<button class="nav-pill inline-flex items-center gap-2 px-4 py-2 rounded-full font-label-md text-label-md shrink-0 transition-all bg-surface-container text-on-surface hover:bg-surface-container-high" id="nav-photos" onclick="switchTab('photos')" type="button">
+<span class="material-symbols-outlined text-[18px]">photo_library</span>
+      Manage Photos
+    </button>
+<button class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-label-md text-label-md shrink-0 transition-all bg-secondary text-on-secondary shadow-sm hover:brightness-105 active:scale-95" onclick="openUploadModal()" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+      Add New
+    </button>
+<button class="nav-pill inline-flex items-center gap-2 px-4 py-2 rounded-full font-label-md text-label-md shrink-0 transition-all bg-error-container text-on-error-container hover:bg-error-container/80" id="nav-delete" onclick="switchTab('delete')" type="button">
+<span class="material-symbols-outlined text-[18px]">delete_sweep</span>
+      Delete Management
+    </button>
+</div>
+<!-- 1. Four Live Summary Metric Cards (2x2 Grid) -->
+<div class="grid grid-cols-2 gap-3">
+<!-- Stat 1 -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Categories</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">category</span>
+</div>
+</div>
+<div>
+<div class="font-headline-lg text-headline-lg text-primary tracking-tight" id="metric-categories">5 Active</div>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="inline-block px-1.5 py-0.5 rounded bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant">+0 draft</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">portfolios</span>
+</div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-secondary/40 to-transparent"></div>
+</div>
+<!-- Stat 2 -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Total Photos</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">camera_roll</span>
+</div>
+</div>
+<div>
+<div class="font-headline-lg text-headline-lg text-primary tracking-tight" id="metric-photos">125 Slabs</div>
+<div class="flex items-center gap-1 mt-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-secondary">verified</span>
+<span class="font-body-sm text-body-sm">High-res catalog</span>
+</div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-primary-container/40 to-transparent"></div>
+</div>
+<!-- Stat 3 -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Photo Coverage</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">pie_chart</span>
+</div>
+</div>
+<div>
+<div class="font-headline-lg text-headline-lg text-primary tracking-tight" id="metric-coverage">5 of 5</div>
+<div class="flex items-center gap-1 mt-1">
+<span class="font-body-sm text-body-sm font-label-md text-secondary">100% Active</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">coverage</span>
+</div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-secondary-fixed-dim/40 to-transparent"></div>
+</div>
+<!-- Stat 4 -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Empty Portfolios</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">rule_folder</span>
+</div>
+</div>
+<div>
+<div class="font-headline-lg text-headline-lg text-primary tracking-tight" id="metric-empty">0 Pending</div>
+<div class="flex items-center gap-1 mt-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-secondary">task_alt</span>
+<span class="font-body-sm text-body-sm">All populated</span>
+</div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-surface-container-high to-transparent"></div>
+</div>
+</div>
+<!-- 2. Category Overview Section -->
+<section class="flex flex-col space-y-3.5">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-primary tracking-tight">Category Overview</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant" id="category-subtitle">5 Active Portfolios cataloged</p>
+</div>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-high text-primary hover:bg-surface-container-highest transition-colors font-label-md text-label-md" onclick="openNewCategoryModal()" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+        New Category
+      </button>
+</div>
+<!-- Category Cards List (Populated via JS / LocalStorage) -->
+<div class="flex flex-col space-y-2.5" id="category-cards-container">
+<!-- Item 1: Bathroom -->
+<div class="p-3 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<img alt="Bathroom Collection" class="w-16 h-16 rounded-lg object-cover shrink-0 shadow-sm" data-alt="Luxurious modern bathroom interior clad in honed Italian Carrara and Statuario marble walls with seamless brass fixtures and ambient lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZqWP0l6k6iwbILDlflayj1OJbSbG7PeqkdoZDRjintVlraitKLlskARW2tTeZ-peKJb6miuG5_D0jgBdPYUo2bGCPjDatiVj64TVlB_nV6pus2g_McKMG1F-rdRSUUBxTfEX6sj7tyLNW4smBomBmNo6IV3dnG_0M5crOwwLoOgiGBvBK9HauCwzCfdOd9H8X6QJoN8Ub52rzfiwFW_sot_qY2tJkNNpAr-xpDQg_vUTKbn27RA4">
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-primary text-base leading-tight truncate">Bathroom</span>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-secondary">24 Slabs / Photos</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container font-label-md text-label-md text-primary hover:bg-surface-container-high transition-colors" onclick="viewCategoryPhotos('Bathroom')" type="button">
+            View Photos
+          </button>
+<button aria-label="Edit Bathroom Category" class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" onclick="editCategoryModal('Bathroom')" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Item 2: Floor -->
+<div class="p-3 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<img alt="Floor Collection" class="w-16 h-16 rounded-lg object-cover shrink-0 shadow-sm" data-alt="High-end palace foyer floor layout with bookmatched Calacatta Gold and grey vein marble tiles polished to mirror-like gloss." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMO4JaXyivjDmQCfyozKjeJ6xV0OvB9BDoa6rlVP8nvtIz2PsX_RmJ-Guol3FFy1s2hc31LxmVksauujgdB5lXqknAy_B3XxQDdNlWC1M1V9Y96QeXcI1PHvCmLe24gtpZabIe1sRy_F028pwN2WQpmOSsUEyktzZ0d4zgR2YORHwVtRhh7OPlh2eQDHRDDU2cojUfqTf-LC5nr9yJT7YqRs3gUKcEdjWqZ3kBB0mMRLE-pm--BXA">
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-primary text-base leading-tight truncate">Floor</span>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-secondary">38 Slabs / Photos</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container font-label-md text-label-md text-primary hover:bg-surface-container-high transition-colors" onclick="viewCategoryPhotos('Floor')" type="button">
+            View Photos
+          </button>
+<button aria-label="Edit Floor Category" class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" onclick="editCategoryModal('Floor')" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Item 3: Parking -->
+<div class="p-3 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<img alt="Parking Collection" class="w-16 h-16 rounded-lg object-cover shrink-0 shadow-sm" data-alt="Heavy-duty exterior driveway paved with thick textured dark flamed granite and slip-resistant vitrified stone blocks under warm sun." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCG_lN7bSzOmvQL_-JYk1RWaCAn1Qp-7OyjArerjKFiSZJwegR3WAsCzU0PJk5PBiEF9AFuhknVoEIovAZHNwf-W_pFhJ82mUKgpq2kj5yTSuol72VjaI4taKmfIJD1RrxGApgc3sFxN-UCqK2NHJAKmNolWKvyrH54I-sbzzx8QCFP5hDgZA68IRL93an_S1PXHFVe_DMNL7c76N2MEKs4m5OGE1VrJO2c2HXBBLj_Gdg2na_dHBw">
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-primary text-base leading-tight truncate">Parking</span>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-secondary">18 Slabs / Photos</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container font-label-md text-label-md text-primary hover:bg-surface-container-high transition-colors" onclick="viewCategoryPhotos('Parking')" type="button">
+            View Photos
+          </button>
+<button aria-label="Edit Parking Category" class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" onclick="editCategoryModal('Parking')" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Item 4: Kitchen Wall -->
+<div class="p-3 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<img alt="Kitchen Wall Collection" class="w-16 h-16 rounded-lg object-cover shrink-0 shadow-sm" data-alt="Contemporary kitchen backdrop showcasing polished slab quartz and white marble waterfall edge with recessed under-cabinet lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmxP_e96l1cIyhOI_W18Swx6sv_mJsdkP9JEZyQnjuPP-shk5p2R8BiVB2-9sbneSgTEhtScTR_2IlavVoPpACQA9D3Iu6Hqu8TNsoq-eqtGW4uyuo83d3FQvn2yPcElFSqa4g6kfgSyYA_kaYx1zKTHZzf196dCG65Tczo7ARu6I2EG4ynqC7PA9QW2uiBkNEhvGsHGonOgrO0a1Jy_7QGgqKiF7APtWoCuQQwI4YHwdhgDfEWQA">
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-primary text-base leading-tight truncate">Kitchen Wall</span>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-secondary">29 Slabs / Photos</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container font-label-md text-label-md text-primary hover:bg-surface-container-high transition-colors" onclick="viewCategoryPhotos('Kitchen Wall')" type="button">
+            View Photos
+          </button>
+<button aria-label="Edit Kitchen Wall Category" class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" onclick="editCategoryModal('Kitchen Wall')" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Item 5: Granite -->
+<div class="p-3 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<img alt="Granite Collection" class="w-16 h-16 rounded-lg object-cover shrink-0 shadow-sm" data-alt="Close-up macro of pristine Black Galaxy granite slab with crystalline golden flakes and polished deep obsidian mineral depth." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpOtFbIqxoXsT6G_9kY_q1d1H_jyfzIVMnKp6n74Rc-lbNiUndzWljTLveX_TChYupApl_LHyiBCUU2aI1Hrt-HEnFOBxjBNYbb33RorUCt32yXOU7pYATVpVsk5r8ptuyfgo2dOa0FZ0RMVAYmgp6HWRl6vVhXrFIZNeLnUwXlS-rLHQgCwQqkW-RW5NqaDWFzEuJcx4aNlv9fz-fh8vXTEe0_aX2xCpHDlkOedxrgEmPP2DCt6I">
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-primary text-base leading-tight truncate">Granite</span>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-secondary">16 Slabs / Photos</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container font-label-md text-label-md text-primary hover:bg-surface-container-high transition-colors" onclick="viewCategoryPhotos('Granite')" type="button">
+            View Photos
+          </button>
+<button aria-label="Edit Granite Category" class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" onclick="editCategoryModal('Granite')" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Recently Uploaded Photos Section -->
+<section class="flex flex-col space-y-3.5">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h2 class="font-headline-sm text-headline-sm text-primary tracking-tight">Recently Uploaded Photos</h2>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span>
+            Live Sync Active
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Last batch processed for showroom inventory</p>
+</div>
+</div>
+<!-- Gallery View Button Trigger -->
+<button class="w-full py-2.5 px-4 rounded-xl bg-surface-container-high text-primary hover:bg-surface-container-highest transition-all flex items-center justify-center gap-2 shadow-sm font-label-lg text-label-lg" onclick="switchTab('photos')" type="button">
+<span class="material-symbols-outlined text-[20px]">photo_library</span>
+      View All Photos (125 in Catalog)
+      <span class="material-symbols-outlined text-[16px] text-on-surface-variant">arrow_forward</span>
+</button>
+<!-- Recent Photo Item Stack -->
+<div class="flex flex-col space-y-2.5" id="recent-photos-container">
+<!-- Photo 1 -->
+<div class="p-3 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<img alt="Statuario White 18mm" class="w-14 h-14 rounded-lg object-cover shrink-0" data-alt="Architectural cut slab of Statuario Pure White marble showing delicate grey veins running diagonally across chalk-white stone." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDk8KmFUvQq4qaqJ1OClcPHiMRz7p4Hkc9fGL1QQCxI8cWSoLENZPoQsUacJ2zBvj0FfxsLXIewagPCHPc-wlZxM9N2BfMfBsAmszkjmEuLo5kGHd-7aKp1xnT9ansb0kUIPr5sl_liZGgiSNlM9QXn4OV82SrCO4fgn-1_0tFgH2cEmWwJ7O5mRAIrAi7FX28ug-YSbobdvVzojL02F1-uudXrk2h52aUqcNifXq9UK7aglbUMmwo">
+<div class="flex flex-col min-w-0">
+<h3 class="font-headline-sm text-headline-sm text-primary text-sm font-medium leading-tight truncate">Statuario Pure White 18mm</h3>
+<div class="flex items-center gap-2 mt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface">Bathroom</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">Today, 10:45 AM</span>
+</div>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container font-label-md text-label-md text-primary hover:bg-surface-container-high transition-colors shrink-0" onclick="openEditPhotoModal('Statuario Pure White 18mm', 'Bathroom')" type="button">
+          View / Edit
+        </button>
+</div>
+<!-- Photo 2 -->
+<div class="p-3 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<img alt="Black Galaxy Gold Specimen" class="w-14 h-14 rounded-lg object-cover shrink-0" data-alt="Polished high-grade Black Galaxy Gold Specimen granite block showcasing deep starry copper spangles across solid dark tone." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBq9e6N_QCEb1x-rrg4P7SHR4Nnn5v7iQkvu-1AeAAUUiHSBVAGgsniMNFWJeJzm1gAJPZQ9DZEcd1rqQbRwjFR7P-ovmDT7D4TITtGoxxUBGzLWTEDr2OVqh2s-n--zp6FAOif4ohEkQpwbhQvuqhCbqa8zrIUpX-UR1Q3zwaQfsE0WCJJPHwGuTQa3BtVlmtCho6dWwJYu66RnH4uvInr0Y5d8AEN0lWTVBWyz3naydoLtyRcqJ8">
+<div class="flex flex-col min-w-0">
+<h3 class="font-headline-sm text-headline-sm text-primary text-sm font-medium leading-tight truncate">Black Galaxy Gold Specimen</h3>
+<div class="flex items-center gap-2 mt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface">Granite</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">Yesterday, 4:20 PM</span>
+</div>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container font-label-md text-label-md text-primary hover:bg-surface-container-high transition-colors shrink-0" onclick="openEditPhotoModal('Black Galaxy Gold Specimen', 'Granite')" type="button">
+          View / Edit
+        </button>
+</div>
+<!-- Photo 3 -->
+<div class="p-3 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<img alt="Calacatta Vein Backsplash" class="w-14 h-14 rounded-lg object-cover shrink-0" data-alt="Calacatta vein marble kitchen backsplash slab with striking warm ochre and graphite crystalline ribbons." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLPMRjgSxrWMqyTf1N7a-2hXYTvL7ntF_egF13XRjH2dJ7z-ZWk8oKWXgHJm0rCmPYG0PR18u-6yYSit2lPVhoI3m9Lux-VY5D7pP1tXkahT6trQ6dmS5CPIAyFwLbs2ewTw_h31pj-qgi4_-jm1Cwzvh4eDMDbUSNXNYa4diYtDzPbswo2_4LnGmRIGhbkIU1M42eIZ1fQoRNEJRPlTxyC0u_7YqqxJEk3XZu1_m8-EPKwwQDCkY">
+<div class="flex flex-col min-w-0">
+<h3 class="font-headline-sm text-headline-sm text-primary text-sm font-medium leading-tight truncate">Calacatta Vein Backsplash</h3>
+<div class="flex items-center gap-2 mt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface">Kitchen Wall</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">24 Oct 2026</span>
+</div>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container font-label-md text-label-md text-primary hover:bg-surface-container-high transition-colors shrink-0" onclick="openEditPhotoModal('Calacatta Vein Backsplash', 'Kitchen Wall')" type="button">
+          View / Edit
+        </button>
+</div>
+<!-- Photo 4 -->
+<div class="p-3 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<img alt="Honey Onyx Translucent" class="w-14 h-14 rounded-lg object-cover shrink-0" data-alt="Translucent honeycomb honey onyx panel with soft rear lighting revealing honey-gold stratification and crystalline banding." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNcxY-rwD0Lswb6CrJLS1S047iahx39ex2MPMLO-KHY3OslR3O8cyiCbY3D2QvH9izP6yxHUrMArj3YO3kMw3ibKNB7hNRrZz251GWNGbZBPjRd99wN0JCo8_qCqEbJXzTCBJcsp9ttmPSEIl1hiKhfTSSSGmIGcfuds0qByqTfzIQEzfzpBJPBoxEV6wXhszfzegpHy88LJblglfW6ww-cXRkJy9jKjNru1hPromxk2Mri9_gRXU">
+<div class="flex flex-col min-w-0">
+<h3 class="font-headline-sm text-headline-sm text-primary text-sm font-medium leading-tight truncate">Honey Onyx Translucent</h3>
+<div class="flex items-center gap-2 mt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface">Floor</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">23 Oct 2026</span>
+</div>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container font-label-md text-label-md text-primary hover:bg-surface-container-high transition-colors shrink-0" onclick="openEditPhotoModal('Honey Onyx Translucent', 'Floor')" type="button">
+          View / Edit
+        </button>
+</div>
+</div>
+</section>
+<!-- 4. Quick Access Dedicated Pages Drawer / Section -->
+<section class="flex flex-col space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-primary tracking-tight">Dedicated Console Pages</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">5 Sub-views</span>
+</div>
+<div class="grid grid-cols-1 gap-2.5">
+<!-- Page 1 -->
+<div class="p-3.5 rounded-xl bg-surface-container-lowest shadow-sm hover:bg-surface-container transition-all flex items-center justify-between cursor-pointer" onclick="switchTab('categories')">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">folder_special</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-sm text-primary font-medium">Manage Categories</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-xs">Configure covers, titles, display ordering</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+<!-- Page 2 -->
+<div class="p-3.5 rounded-xl bg-surface-container-lowest shadow-sm hover:bg-surface-container transition-all flex items-center justify-between cursor-pointer" onclick="switchTab('photos')">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">filter</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-sm text-primary font-medium">Manage Photos</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-xs">Filter, inspect, and organize all 125 images</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+<!-- Page 3 -->
+<div class="p-3.5 rounded-xl bg-surface-container-lowest shadow-sm hover:bg-surface-container transition-all flex items-center justify-between cursor-pointer" onclick="openUploadModal()">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-secondary/15 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">add_a_photo</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-sm text-primary font-medium">Add / Edit Listing</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-xs">Upload new specimen photos &amp; technical specifications</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-secondary">add_circle</span>
+</div>
+<!-- Page 4 -->
+<div class="p-3.5 rounded-xl bg-surface-container-lowest shadow-sm hover:bg-surface-container transition-all flex items-center justify-between cursor-pointer" onclick="switchTab('delete')">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-error-container/60 flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[20px]">delete_forever</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-sm text-primary font-medium">Delete Management</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-xs">Safe deletion zone with multi-step confirmation safeguards</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-error">warning</span>
+</div>
+<!-- Page 5 -->
+<a class="p-3.5 rounded-xl bg-primary-container text-on-primary shadow-sm hover:brightness-110 transition-all flex items-center justify-between" href="javascript:void(0)" onclick="notifyHomeRedirect()">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high/20 flex items-center justify-center text-secondary-fixed">
+<span class="material-symbols-outlined text-[20px]">storefront</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-sm text-on-primary font-medium">Public Showroom Homepage</span>
+<span class="font-body-sm text-body-sm text-on-primary-container text-xs">View how clients see Lakhalalaj Marble Bistan</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-secondary-fixed">open_in_new</span>
+</a>
+</div>
+</section>
+<!-- Interactive Modal: Add New Slabs / Photo -->
+<div class="fixed inset-0 z-50 bg-primary/60 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4" id="modal-upload">
+<div class="bg-surface w-full max-w-lg rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl flex flex-col space-y-4 max-h-[90vh] overflow-y-auto">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-secondary/20 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">add_photo_alternate</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary">Upload New Marble Specimen</h3>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant" onclick="closeModal('modal-upload')" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="space-y-3 font-body-sm text-body-sm">
+<div>
+<label class="block font-label-md text-label-md text-primary mb-1">Specimen Title / Lot Name</label>
+<input class="w-full px-3 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface focus:outline-none focus:bg-surface-container font-body-sm text-body-sm shadow-sm" id="input-title" placeholder="e.g. Royal Blue Macaubas Extra" type="text">
+</div>
+<div>
+<label class="block font-label-md text-label-md text-primary mb-1">Target Category Portfolio</label>
+<select class="w-full px-3 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface focus:outline-none focus:bg-surface-container font-body-sm text-body-sm shadow-sm" id="select-category">
+<option value="Bathroom">Bathroom</option>
+<option value="Floor">Floor</option>
+<option value="Parking">Parking</option>
+<option value="Kitchen Wall">Kitchen Wall</option>
+<option value="Granite">Granite</option>
+</select>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-primary mb-1">Stone Thickness &amp; Finish</label>
+<div class="grid grid-cols-2 gap-2">
+<input class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm shadow-sm" id="input-thickness" placeholder="18mm Bookmatched" type="text">
+<input class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm shadow-sm" id="input-quarry" placeholder="Origin: Carrara / India" type="text">
+</div>
+</div>
+<div class="p-4 rounded-xl bg-surface-container-high text-center flex flex-col items-center justify-center space-y-1">
+<span class="material-symbols-outlined text-[32px] text-secondary">cloud_upload</span>
+<span class="font-label-md text-label-md text-primary">Simulated Camera / File Selector</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-xs">High-resolution TIFF, JPG, or RAW formats supported</span>
+</div>
+</div>
+<div class="flex items-center gap-2 pt-2">
+<button class="flex-1 py-2.5 rounded-lg bg-surface-container font-label-lg text-label-lg text-on-surface hover:bg-surface-container-high transition-colors" onclick="closeModal('modal-upload')" type="button">
+          Cancel
+        </button>
+<button class="flex-1 py-2.5 rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:brightness-110 transition-colors shadow-sm" onclick="handleSaveNewPhoto()" type="button">
+          Publish to Showroom
+        </button>
+</div>
+</div>
+</div>
+<!-- Interactive Modal: Add / Edit Category -->
+<div class="fixed inset-0 z-50 bg-primary/60 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4" id="modal-category">
+<div class="bg-surface w-full max-w-lg rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl flex flex-col space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-primary" id="modal-category-title">Edit Category Portfolio</h3>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant" onclick="closeModal('modal-category')" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="space-y-3 font-body-sm text-body-sm">
+<div>
+<label class="block font-label-md text-label-md text-primary mb-1">Portfolio Display Name</label>
+<input class="w-full px-3 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm shadow-sm" id="input-cat-name" type="text">
+</div>
+<div>
+<label class="block font-label-md text-label-md text-primary mb-1">Display Priority Weight</label>
+<input class="w-full px-3 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm shadow-sm" id="input-cat-priority" type="number" value="1">
+</div>
+</div>
+<div class="flex items-center gap-2 pt-2">
+<button class="flex-1 py-2.5 rounded-lg bg-surface-container font-label-lg text-label-lg text-on-surface" onclick="closeModal('modal-category')" type="button">Cancel</button>
+<button class="flex-1 py-2.5 rounded-lg bg-secondary text-on-secondary font-label-lg text-label-lg" onclick="saveCategoryUpdate()" type="button">Save Changes</button>
+</div>
+</div>
+</div>
+<!-- Notification Toast Container -->
+<div class="fixed bottom-20 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md shadow-lg transition-all opacity-0 pointer-events-none z-50 flex items-center gap-2" id="toast">
+<span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
+<span id="toast-message" class="">Action processed successfully</span>
+</div>
+</div>
+<script>
+  // Initialize Client-side State with LocalStorage Backup
+  const DEFAULT_CATEGORIES = [
+    { name: "Bathroom", count: 24, coverAlt: "Luxurious modern marble bathroom with walk-in slab shower and polished finishes." },
+    { name: "Floor", count: 38, coverAlt: "High-end palace floor with bookmatched Italian marble." },
+    { name: "Parking", count: 18, coverAlt: "Heavy duty driveway pavers and textured stone." },
+    { name: "Kitchen Wall", count: 29, coverAlt: "Quartz kitchen backsplash with polished seamless stone." },
+    { name: "Granite", count: 16, coverAlt: "Black Galaxy granite specimen with copper spangles." }
+  ];
+
+  function getStoredCategories() {
+    try {
+      const data = localStorage.getItem('lakhalalaj_categories');
+      return data ? JSON.parse(data) : DEFAULT_CATEGORIES;
+    } catch(e) {
+      return DEFAULT_CATEGORIES;
+    }
+  }
+
+  function setStoredCategories(cats) {
+    try {
+      localStorage.setItem('lakhalalaj_categories', JSON.stringify(cats));
+    } catch(e) {}
+  }
+
+  function recalculateMetrics() {
+    const cats = getStoredCategories();
+    const totalCategories = cats.length;
+    const totalPhotos = cats.reduce((acc, curr) => acc + (parseInt(curr.count) || 0), 0);
+    const populated = cats.filter(c => c.count > 0).length;
+    const emptyCount = totalCategories - populated;
+
+    const elCats = document.getElementById('metric-categories');
+    const elPhotos = document.getElementById('metric-photos');
+    const elCoverage = document.getElementById('metric-coverage');
+    const elEmpty = document.getElementById('metric-empty');
+    const elSub = document.getElementById('category-subtitle');
+
+    if(elCats) elCats.textContent = totalCategories + ' Active';
+    if(elPhotos) elPhotos.textContent = totalPhotos + ' Slabs';
+    if(elCoverage) elCoverage.textContent = populated + ' of ' + totalCategories;
+    if(elEmpty) elEmpty.textContent = emptyCount + ' Pending';
+    if(elSub) elSub.textContent = totalCategories + ' Active Portfolios cataloged';
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-message');
+    if(!toast || !toastMsg) return;
+    toastMsg.textContent = msg;
+    toast.classList.remove('opacity-0', 'pointer-events-none');
+    toast.classList.add('opacity-100');
+    setTimeout(() => {
+      toast.classList.add('opacity-0', 'pointer-events-none');
+      toast.classList.remove('opacity-100');
+    }, 2800);
+  }
+
+  function switchTab(tabId) {
+    const pills = document.querySelectorAll('.nav-pill');
+    pills.forEach(p => {
+      p.className = 'nav-pill inline-flex items-center gap-2 px-4 py-2 rounded-full font-label-md text-label-md shrink-0 transition-all bg-surface-container text-on-surface hover:bg-surface-container-high';
+    });
+
+    const active = document.getElementById('nav-' + tabId);
+    if(active) {
+      if(tabId === 'delete') {
+        active.className = 'nav-pill inline-flex items-center gap-2 px-4 py-2 rounded-full font-label-md text-label-md shrink-0 transition-all bg-error text-on-error shadow-sm';
+        showToast('Delete Safe Zone: Protected with multi-step validation.');
+      } else {
+        active.className = 'nav-pill inline-flex items-center gap-2 px-4 py-2 rounded-full font-label-md text-label-md shrink-0 transition-all bg-primary-container text-on-primary shadow-sm';
+      }
+    }
+
+    if(tabId === 'categories') {
+      showToast('Switched to Category Management view.');
+    } else if(tabId === 'photos') {
+      showToast('Filtering all 125 High-Res specimen photos...');
+    } else if(tabId === 'dashboard') {
+      showToast('Dashboard overview refreshed.');
+    }
+  }
+
+  function openUploadModal() {
+    const m = document.getElementById('modal-upload');
+    if(m) {
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+  }
+
+  function openNewCategoryModal() {
+    const m = document.getElementById('modal-category');
+    const title = document.getElementById('modal-category-title');
+    const nameInput = document.getElementById('input-cat-name');
+    if(title) title.textContent = "Create New Portfolio";
+    if(nameInput) nameInput.value = "";
+    if(m) {
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+  }
+
+  function editCategoryModal(name) {
+    const m = document.getElementById('modal-category');
+    const title = document.getElementById('modal-category-title');
+    const nameInput = document.getElementById('input-cat-name');
+    if(title) title.textContent = "Edit " + name + " Portfolio";
+    if(nameInput) nameInput.value = name;
+    if(m) {
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+  }
+
+  function openEditPhotoModal(title, cat) {
+    showToast("Inspecting spec details for " + title);
+  }
+
+  function closeModal(id) {
+    const m = document.getElementById(id);
+    if(m) {
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+  }
+
+  function handleSaveNewPhoto() {
+    const title = document.getElementById('input-title')?.value || "Custom Marble Specimen";
+    const cat = document.getElementById('select-category')?.value || "Floor";
+    
+    // Update count in localStorage
+    const cats = getStoredCategories();
+    const item = cats.find(c => c.name.toLowerCase() === cat.toLowerCase());
+    if(item) {
+      item.count = (parseInt(item.count) || 0) + 1;
+    }
+    setStoredCategories(cats);
+    recalculateMetrics();
+
+    closeModal('modal-upload');
+    showToast('Published "' + title + '" into ' + cat + ' catalog!');
+    
+    if(document.getElementById('input-title')) document.getElementById('input-title').value = '';
+  }
+
+  function saveCategoryUpdate() {
+    const name = document.getElementById('input-cat-name')?.value;
+    if(name && name.trim()) {
+      showToast('Category "' + name.trim() + '" updated successfully.');
+    }
+    closeModal('modal-category');
+    recalculateMetrics();
+  }
+
+  function viewCategoryPhotos(cat) {
+    showToast('Displaying photo catalog for category: ' + cat);
+  }
+
+  function notifyHomeRedirect() {
+    showToast('Opening Lakhalalaj Marble Bistan Public Showroom...');
+  }
+
+  // Initial trigger
+  document.addEventListener('DOMContentLoaded', () => {
+    recalculateMetrics();
+  });
+  recalculateMetrics();
+</script></main>
+
+</body></html>

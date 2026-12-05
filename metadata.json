@@ -1,0 +1,6 @@
+{
+  "name": "Lakhalaj Marble Bistan",
+  "description": "Premium marble, tiles, and granite showroom catalog and inventory management system for Lakhalaj Marble, Bistan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
