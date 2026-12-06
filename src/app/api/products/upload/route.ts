@@ -4,6 +4,7 @@ import { uploadImageFile } from '@/lib/cloudinary';
 import { apiError, apiSuccess } from '@/lib/apiHelpers';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
   const auth = await requireAdmin(req);
@@ -22,11 +23,9 @@ export async function POST(req: NextRequest) {
       return apiError('No image files were provided for upload', 400);
     }
 
-    const results = [];
-    for (const file of files) {
-      const uploaded = await uploadImageFile(file, 'lakhalaj_marble/products');
-      results.push(uploaded);
-    }
+    const results = await Promise.all(
+      files.map((file) => uploadImageFile(file, 'lakhalaj_marble/products'))
+    );
 
     if (results.length === 1) {
       return apiSuccess(results[0], 'Image uploaded successfully', 201);

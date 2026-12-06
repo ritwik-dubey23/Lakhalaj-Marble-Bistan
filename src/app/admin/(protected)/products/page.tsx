@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import api, { Category, Product } from '@/api/client';
 import { formatBilingualCategory } from '@/lib/hindiCategories';
+import { uploadImagesBatch } from '@/lib/imageUpload';
 import Toast from '@/components/Toast';
 import Icon from '@/components/Icon';
 
@@ -157,25 +158,29 @@ export default function AdminProductsPage() {
     try {
       const uploadedUrls: string[] = [];
 
-      // Upload queued photos to Cloudinary in batches to avoid serverless payload limits
+      // Upload queued photos with browser compression & direct Cloudinary upload (no 413 limit)
       if (queuedPhotos.length > 0) {
-        const batchSize = 3;
-        for (let i = 0; i < queuedPhotos.length; i += batchSize) {
-          const batch = queuedPhotos.slice(i, i + batchSize);
-          setUploadProgress(
-            `Uploading photos ${i + 1}–${Math.min(i + batchSize, queuedPhotos.length)} of ${
-              queuedPhotos.length
-            } to Cloudinary...`
-          );
-
-          const fd = new FormData();
-          batch.forEach((item) => fd.append('images', item.file));
-          const res = await api.uploadImages(fd);
-          if (Array.isArray(res)) {
-            res.forEach((r) => r?.url && uploadedUrls.push(r.url));
-          } else if (res?.url) {
-            uploadedUrls.push(res.url);
+        setUploadProgress(`Optimizing & uploading 0 of ${queuedPhotos.length} photos...`);
+        const { uploaded, failed } = await uploadImagesBatch(
+          queuedPhotos.map((q) => q.file),
+          {
+            folder: 'lakhalaj_marble/products',
+            fallbackTarget: 'product',
+            concurrency: 3,
+            onProgress: ({ completed, total }) => {
+              setUploadProgress(`Uploading ${completed} of ${total} photos...`);
+            },
           }
+        );
+        uploaded.forEach((item) => item?.url && uploadedUrls.push(item.url));
+        if (uploaded.length === 0 && savedImages.length === 0) {
+          throw new Error(failed[0]?.reason || 'No photos were uploaded successfully.');
+        }
+        if (failed.length > 0) {
+          showToast(
+            `${uploaded.length} photo(s) uploaded, ${failed.length} failed (${failed[0].reason}).`,
+            'info'
+          );
         }
       }
 

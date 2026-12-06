@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { Category, Product, ShopSettings } from '@/api/client';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import api, { Category, Product, ShopSettings } from '@/api/client';
 import { formatBilingualCategory } from '@/lib/hindiCategories';
 import {
   DEFAULT_HARIOM_PHONE,
@@ -23,11 +23,14 @@ interface CategoryDetailClientProps {
 }
 
 export const CategoryDetailClient: React.FC<CategoryDetailClientProps> = ({
-  category,
-  allCategories,
-  products,
+  category: initialCategory,
+  allCategories: initialAllCategories,
+  products: initialProducts,
   settings,
 }) => {
+  const [category, setCategory] = useState<Category>(initialCategory);
+  const [allCategories, setAllCategories] = useState<Category[]>(initialAllCategories);
+  const [products, setProducts] = useState<Product[]>(initialProducts);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [canShareFile, setCanShareFile] = useState(false);
@@ -37,8 +40,47 @@ export const CategoryDetailClient: React.FC<CategoryDetailClientProps> = ({
   const ownerPhone = settings?.ownerPhone || DEFAULT_HARIOM_PHONE;
 
   useEffect(() => {
+    setCategory(initialCategory);
+  }, [initialCategory]);
+
+  useEffect(() => {
+    setAllCategories(initialAllCategories);
+  }, [initialAllCategories]);
+
+  useEffect(() => {
+    setProducts(initialProducts);
+  }, [initialProducts]);
+
+  const refreshCategoryData = useCallback(async () => {
+    try {
+      const [latestCats, latestCat, latestProds] = await Promise.all([
+        api.getCategories(),
+        api.getCategoryById(initialCategory.id || initialCategory.slug),
+        api.getProducts({ category: initialCategory.id, limit: 1000 }),
+      ]);
+      if (Array.isArray(latestCats)) setAllCategories(latestCats);
+      if (latestCat) setCategory(latestCat);
+      if (Array.isArray(latestProds)) setProducts(latestProds);
+    } catch {
+      // Keep SSR initial data on transient offline error
+    }
+  }, [initialCategory.id, initialCategory.slug]);
+
+  useEffect(() => {
     setCanShareFile(supportsNativeFileShare());
-  }, []);
+    refreshCategoryData();
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshCategoryData();
+      }
+    };
+    window.addEventListener('focus', refreshCategoryData);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('focus', refreshCategoryData);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [refreshCategoryData]);
 
   const visibleCategories = useMemo(
     () =>

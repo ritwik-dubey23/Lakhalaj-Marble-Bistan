@@ -1,10 +1,12 @@
 import { NextRequest } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import DataService from '@/lib/dataService';
 import { requireAdmin } from '@/lib/auth';
 import { deleteImageAsset, uploadImageFile } from '@/lib/cloudinary';
 import { apiError, apiSuccess, isSafeUrl } from '@/lib/apiHelpers';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -86,6 +88,10 @@ export async function PUT(req: NextRequest, context: RouteContext) {
       await deleteImageAsset(existing.cloudinaryPublicId, existing.coverImage).catch(() => {});
     }
 
+    revalidatePath('/', 'layout');
+    if (existing?.slug) revalidatePath(`/categories/${existing.slug}`);
+    if (updated?.slug) revalidatePath(`/categories/${updated.slug}`);
+
     return apiSuccess(updated, 'Category updated successfully');
   } catch (err: any) {
     const status = err?.message?.toLowerCase().includes('already exists') ? 409 : 400;
@@ -120,6 +126,9 @@ export async function DELETE(req: NextRequest, context: RouteContext) {
         await deleteImageAsset(undefined, url).catch(() => {});
       }
     }
+
+    revalidatePath('/', 'layout');
+    if (existing?.slug) revalidatePath(`/categories/${existing.slug}`);
 
     return apiSuccess(
       {

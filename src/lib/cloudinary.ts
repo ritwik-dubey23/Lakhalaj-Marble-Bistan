@@ -1,5 +1,6 @@
-import { v2 as cloudinary } from 'cloudinary';
+import crypto from 'crypto';
 import fs from 'fs';
+import { createRequire } from 'module';
 import path from 'path';
 
 export interface UploadResult {
@@ -7,6 +8,21 @@ export interface UploadResult {
   publicId?: string;
   format?: string;
   size?: number;
+}
+
+export interface SignedUploadParams {
+  configured: boolean;
+  cloudName?: string;
+  apiKey?: string;
+  timestamp?: number;
+  signature?: string;
+  folder?: string;
+}
+
+interface ResolvedCloudinaryCreds {
+  cloud_name: string;
+  api_key: string;
+  api_secret: string;
 }
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -20,44 +36,111 @@ const ALLOWED_MIME_TYPES = new Set([
 
 const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024; // 20MB per image
 
+const CLOUDINARY_URL_REGEX = /^cloudinary:\/\/([^:@/\s]+):([^@/\s]+)@([^/\s?#]+)/;
+
+let cachedClient: any = null;
 let configured = false;
 
-function ensureCloudinaryConfig(): boolean {
-  if (configured) {
-    const cfg = cloudinary.config();
-    return !!(cfg.cloud_name && cfg.api_key && cfg.api_secret);
-  }
+function resolveCloudinaryCredentials(): ResolvedCloudinaryCreds | null {
+  let cloud_name = (process.env.CLOUDINARY_CLOUD_NAME || '').trim().replace(/^['"]|['"]$/g, '');
+  let api_key = (process.env.CLOUDINARY_API_KEY || '').trim().replace(/^['"]|['"]$/g, '');
+  let api_secret = (process.env.CLOUDINARY_API_SECRET || '').trim().replace(/^['"]|['"]$/g, '');
+  const rawUrl = (process.env.CLOUDINARY_URL || '').trim().replace(/^['"]|['"]$/g, '');
 
-  let cloud_name = process.env.CLOUDINARY_CLOUD_NAME || '';
-  let api_key = process.env.CLOUDINARY_API_KEY || '';
-  let api_secret = process.env.CLOUDINARY_API_SECRET || '';
-  const cloudinaryUrl = process.env.CLOUDINARY_URL || '';
-
-  if (cloudinaryUrl) {
-    const match = cloudinaryUrl.match(/^cloudinary:\/\/([^:]+):([^@]+)@([^/\s?#]+)/);
+  if (rawUrl) {
+    const match = rawUrl.match(CLOUDINARY_URL_REGEX);
     if (match) {
-      api_key = api_key || match[1];
-      api_secret = api_secret || match[2];
-      cloud_name = cloud_name || match[3];
+      api_key = api_key || decodeURIComponent(match[1]);
+      api_secret = api_secret || decodeURIComponent(match[2]);
+      cloud_name = cloud_name || decodeURIComponent(match[3]);
     }
   }
 
   if (cloud_name && api_key && api_secret) {
-    cloudinary.config({
-      cloud_name,
-      api_key,
-      api_secret,
-      secure: true,
-    });
-    configured = true;
-    return true;
+    return { cloud_name, api_key, api_secret };
   }
 
-  return false;
+  return null;
+}
+
+function getCloudinaryClient(): any | null {
+  const creds = resolveCloudinaryCredentials();
+  if (!creds) return null;
+
+  if (cachedClient && configured) {
+    return cachedClient;
+  }
+
+  try {
+    // Guard against malformed CLOUDINARY_URL crashing the cloudinary SDK on require()
+    const rawUrl = process.env.CLOUDINARY_URL;
+    const isValidUrl = typeof rawUrl === 'string' && CLOUDINARY_URL_REGEX.test(rawUrl.trim());
+    if (rawUrl && !isValidUrl) {
+      delete process.env.CLOUDINARY_URL;
+    }
+
+    const req = createRequire(import.meta.url);
+    const mod = req('cloudinary');
+    const v2 = mod?.v2;
+    if (!v2) return null;
+
+    v2.config({
+      cloud_name: creds.cloud_name,
+      api_key: creds.api_key,
+      api_secret: creds.api_secret,
+      secure: true,
+    });
+
+    cachedClient = v2;
+    configured = true;
+    return v2;
+  } catch (err: any) {
+    console.warn('Cloudinary SDK initialization skipped:', err?.message);
+    return null;
+  }
 }
 
 export function isCloudinaryConfigured(): boolean {
-  return ensureCloudinaryConfig();
+  return Boolean(resolveCloudinaryCredentials());
+}
+
+export function sanitizeCloudinaryFolder(rawFolder?: string): string {
+  const cleaned = String(rawFolder || 'lakhalaj_marble')
+    .trim()
+    .replace(/[^a-zA-Z0-9/_-]/g, '')
+    .replace(/\/+/g, '/')
+    .replace(/^\/|\/$/g, '');
+  if (!cleaned.startsWith('lakhalaj_marble')) {
+    return 'lakhalaj_marble';
+  }
+  return cleaned.slice(0, 120);
+}
+
+/**
+ * Generates a short-lived signed upload payload so the authenticated admin browser
+ * can upload images directly to Cloudinary, bypassing Vercel's 4.5MB serverless body limit.
+ */
+export function createSignedUploadParams(rawFolder?: string): SignedUploadParams {
+  const creds = resolveCloudinaryCredentials();
+  if (!creds) {
+    return { configured: false };
+  }
+
+  const folder = sanitizeCloudinaryFolder(rawFolder);
+  const timestamp = Math.floor(Date.now() / 1000);
+
+  // Cloudinary standard SHA-1 signature over alphabetically sorted params + api_secret
+  const toSign = `folder=${folder}&timestamp=${timestamp}${creds.api_secret}`;
+  const signature = crypto.createHash('sha1').update(toSign).digest('hex');
+
+  return {
+    configured: true,
+    cloudName: creds.cloud_name,
+    apiKey: creds.api_key,
+    timestamp,
+    signature,
+    folder,
+  };
 }
 
 export function validateImageFile(file: File): void {
@@ -81,15 +164,18 @@ export async function uploadImageFile(
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
 
-  if (ensureCloudinaryConfig()) {
+  const client = getCloudinaryClient();
+  if (client) {
     return new Promise((resolve, reject) => {
-      const uploadStream = cloudinary.uploader.upload_stream(
+      const uploadStream = client.uploader.upload_stream(
         {
-          folder,
+          folder: sanitizeCloudinaryFolder(folder),
           resource_type: 'image',
           allowed_formats: ['jpg', 'jpeg', 'png', 'webp', 'avif', 'tiff'],
+          quality: 'auto:good',
+          fetch_format: 'auto',
         },
-        (error, result) => {
+        (error: any, result: any) => {
           if (error || !result) {
             return reject(new Error(error?.message || 'Cloudinary upload failed'));
           }
@@ -113,7 +199,7 @@ export async function uploadImageFile(
   // On Vercel without Cloudinary configured, fail loudly rather than writing to ephemeral disk
   if (process.env.VERCEL) {
     throw new Error(
-      'Cloudinary is not configured. Please set CLOUDINARY_URL in Vercel Environment Variables.'
+      'Cloudinary is not configured. Please set CLOUDINARY_URL (or CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET) in Vercel Environment Variables.'
     );
   }
 
@@ -158,8 +244,9 @@ export async function deleteImageAsset(publicId?: string, url?: string): Promise
       }
     }
 
-    if (resolvedPublicId && !resolvedPublicId.startsWith('local_') && ensureCloudinaryConfig()) {
-      const result = await cloudinary.uploader.destroy(resolvedPublicId);
+    const client = getCloudinaryClient();
+    if (resolvedPublicId && !resolvedPublicId.startsWith('local_') && client) {
+      const result = await client.uploader.destroy(resolvedPublicId);
       return result.result === 'ok';
     }
 

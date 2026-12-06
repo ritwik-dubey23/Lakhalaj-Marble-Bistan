@@ -1,10 +1,12 @@
 import { NextRequest } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import DataService from '@/lib/dataService';
 import { requireAdmin } from '@/lib/auth';
 import { deleteImageAsset, uploadImageFile } from '@/lib/cloudinary';
 import { apiError, apiSuccess, isSafeUrl } from '@/lib/apiHelpers';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -162,6 +164,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
       }
     }
 
+    revalidatePath('/', 'layout');
     return apiSuccess(updated, 'Product updated successfully');
   } catch (err: any) {
     return apiError(err?.message || 'Failed to update product', 400);
@@ -195,6 +198,7 @@ export async function DELETE(req: NextRequest, context: RouteContext) {
       }
     }
 
+    revalidatePath('/', 'layout');
     return apiSuccess(deleted, 'Product deleted successfully');
   } catch (err: any) {
     return apiError(err?.message || 'Failed to delete product', 400);

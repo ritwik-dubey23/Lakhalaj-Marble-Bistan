@@ -70,10 +70,11 @@ const CategorySchema: Schema = new Schema(
 
 CategorySchema.pre('save', function (this: any) {
   if (this.isModified('name') || !this.slug) {
-    this.slug = String(this.name || '')
+    const base = String(this.name || '')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)+/g, '');
+    this.slug = base || `cat-${this._id ? String(this._id).slice(-8) : Date.now()}`;
   }
 });
 

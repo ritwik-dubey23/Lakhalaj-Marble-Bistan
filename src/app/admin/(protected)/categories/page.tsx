@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import api, { Category } from '@/api/client';
 import { formatBilingualCategory } from '@/lib/hindiCategories';
+import { uploadImagesBatch, uploadSingleImageSmart } from '@/lib/imageUpload';
 import Toast from '@/components/Toast';
 import Icon from '@/components/Icon';
 
@@ -32,6 +33,7 @@ export default function AdminCategoriesPage() {
   const [loadingPhotos, setLoadingPhotos] = useState(false);
   const [stagedFiles, setStagedFiles] = useState<StagedFile[]>([]);
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const [uploadProgressText, setUploadProgressText] = useState('');
   const [deletingPhotoUrl, setDeletingPhotoUrl] = useState<string | null>(null);
   const multiPhotoInputRef = useRef<HTMLInputElement>(null);
 
@@ -131,24 +133,67 @@ export default function AdminCategoriesPage() {
   const handleUploadCategoryPhotos = async () => {
     if (!selectedCatId || stagedFiles.length === 0) return;
 
-    setUploadingPhotos(true);
-    try {
-      const fd = new FormData();
-      stagedFiles.forEach((s) => fd.append('images', s.file));
+    const currentCat = categories.find((c) => c.id === selectedCatId);
+    const safeSlug = String(currentCat?.slug || 'gallery').replace(/[^a-z0-9_-]/gi, '') || 'gallery';
+    const folder = `lakhalaj_marble/categories/${safeSlug}`;
 
-      const res = await api.uploadCategoryPhotos(selectedCatId, fd);
-      stagedFiles.forEach((s) => URL.revokeObjectURL(s.previewUrl));
-      setStagedFiles([]);
+    setUploadingPhotos(true);
+    setUploadProgressText(`Optimizing & uploading 0/${stagedFiles.length}...`);
+    try {
+      const filesToUpload = stagedFiles.map((s) => s.file);
+      const { uploaded, failed } = await uploadImagesBatch(filesToUpload, {
+        folder,
+        fallbackTarget: 'category',
+        concurrency: 3,
+        onProgress: ({ completed, total }) => {
+          setUploadProgressText(`Uploading ${completed}/${total}...`);
+        },
+      });
+
+      if (uploaded.length === 0) {
+        const firstReason = failed[0]?.reason || 'Failed to upload photos';
+        throw new Error(firstReason);
+      }
+
+      setUploadProgressText('Saving to database...');
+      const res = await api.addCategoryPhotoUrls(
+        selectedCatId,
+        uploaded.map((u) => u.url)
+      );
+
+      // Clear succeeded files from staged queue; keep failed files if any so admin can retry
+      const failedNames = new Set(failed.map((f) => f.fileName));
+      setStagedFiles((prev) => {
+        const remaining: StagedFile[] = [];
+        prev.forEach((s) => {
+          if (failedNames.has(s.file.name)) {
+            remaining.push(s);
+          } else {
+            URL.revokeObjectURL(s.previewUrl);
+          }
+        });
+        return remaining;
+      });
+
       setCategoryPhotos(res.photos || []);
       await loadCategories();
-      showToast(
-        `${res.uploadedUrls.length} photo${res.uploadedUrls.length > 1 ? 's' : ''} uploaded successfully!`,
-        'success'
-      );
+
+      if (failed.length > 0) {
+        showToast(
+          `${uploaded.length} photo(s) saved! ${failed.length} failed (${failed[0].reason}) — kept selected for retry.`,
+          'info'
+        );
+      } else {
+        showToast(
+          `${uploaded.length} photo${uploaded.length > 1 ? 's' : ''} uploaded & published to public website!`,
+          'success'
+        );
+      }
     } catch (err: any) {
       showToast(err?.message || 'Failed to upload photos', 'error');
     } finally {
       setUploadingPhotos(false);
+      setUploadProgressText('');
     }
   };
 
@@ -211,9 +256,10 @@ export default function AdminCategoriesPage() {
       let cloudinaryPublicId = '';
 
       if (coverFile) {
-        const fd = new FormData();
-        fd.append('image', coverFile);
-        const uploaded = await api.uploadCategoryCover(fd);
+        const uploaded = await uploadSingleImageSmart(coverFile, {
+          folder: 'lakhalaj_marble/categories',
+          fallbackTarget: 'category',
+        });
         finalCoverUrl = uploaded.url;
         cloudinaryPublicId = uploaded.publicId || '';
       }
@@ -230,13 +276,17 @@ export default function AdminCategoriesPage() {
       if (editingCat) {
         await api.updateCategory(editingCat.id, payload);
         showToast('Category updated successfully', 'success');
+        setModalOpen(false);
+        await loadCategories();
       } else {
-        await api.createCategory(payload);
-        showToast('Category created successfully', 'success');
+        const created = await api.createCategory(payload);
+        showToast(`Category "${created.name}" created & published to public website!`, 'success');
+        setModalOpen(false);
+        await loadCategories();
+        if (created?.id) {
+          setSelectedCatId(created.id);
+        }
       }
-
-      setModalOpen(false);
-      await loadCategories();
     } catch (err: any) {
       showToast(err?.message || 'Could not save category', 'error');
     } finally {
@@ -457,7 +507,7 @@ export default function AdminCategoriesPage() {
                   <Icon name="check_circle" size={18} />
                   <span>
                     {uploadingPhotos
-                      ? `Uploading ${stagedFiles.length}...`
+                      ? uploadProgressText || `Uploading ${stagedFiles.length}...`
                       : `Upload ${stagedFiles.length} Selected Photo${stagedFiles.length > 1 ? 's' : ''}`}
                   </span>
                 </button>

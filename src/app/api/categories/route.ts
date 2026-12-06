@@ -1,10 +1,12 @@
 import { NextRequest } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import DataService from '@/lib/dataService';
 import { requireAdmin } from '@/lib/auth';
 import { uploadImageFile } from '@/lib/cloudinary';
 import { apiError, apiSuccess, isSafeUrl } from '@/lib/apiHelpers';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export async function GET() {
   try {
@@ -71,6 +73,11 @@ export async function POST(req: NextRequest) {
       cloudinaryPublicId,
       order,
     });
+
+    revalidatePath('/', 'layout');
+    if (created?.slug) {
+      revalidatePath(`/categories/${created.slug}`);
+    }
 
     return apiSuccess(created, 'Category created successfully', 201);
   } catch (err: any) {

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { Category, Product, ShopSettings } from '@/api/client';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import api, { Category, Product, ShopSettings } from '@/api/client';
 import PublicHeader from './PublicHeader';
 import PublicSidebar from './PublicSidebar';
 import CategorySlideshowCard from './CategorySlideshowCard';
@@ -22,12 +22,54 @@ export const PublicHomeClient: React.FC<PublicHomeClientProps> = ({
   initialProducts,
   initialSettings,
 }) => {
-  const [categories] = useState<Category[]>(initialCategories);
-  const [products] = useState<Product[]>(initialProducts);
-  const [shopSettings] = useState<ShopSettings | null>(initialSettings);
+  const [categories, setCategories] = useState<Category[]>(initialCategories);
+  const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [shopSettings, setShopSettings] = useState<ShopSettings | null>(initialSettings);
   const ownerPhone = shopSettings?.ownerPhone || DEFAULT_OWNER_PHONE;
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Sync when Next.js server props refresh
+  useEffect(() => {
+    setCategories(initialCategories);
+  }, [initialCategories]);
+
+  useEffect(() => {
+    setProducts(initialProducts);
+  }, [initialProducts]);
+
+  useEffect(() => {
+    setShopSettings(initialSettings);
+  }, [initialSettings]);
+
+  // Keep categories & photos fresh after admin navigation or returning to tab
+  const refreshLatest = useCallback(async () => {
+    try {
+      const [latestCats, latestProds] = await Promise.all([
+        api.getCategories(),
+        api.getProducts({ limit: 1000 }),
+      ]);
+      if (Array.isArray(latestCats)) setCategories(latestCats);
+      if (Array.isArray(latestProds)) setProducts(latestProds);
+    } catch {
+      // Keep SSR initial data on transient offline error
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshLatest();
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshLatest();
+      }
+    };
+    window.addEventListener('focus', refreshLatest);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('focus', refreshLatest);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [refreshLatest]);
 
   const visibleCategories = useMemo(
     () =>

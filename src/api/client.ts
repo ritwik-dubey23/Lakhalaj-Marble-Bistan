@@ -22,6 +22,15 @@ export interface AdminSessionStatus {
   admin: AdminUser | null;
 }
 
+export interface CloudinarySignatureResponse {
+  configured: boolean;
+  cloudName?: string;
+  apiKey?: string;
+  timestamp?: number;
+  signature?: string;
+  folder?: string;
+}
+
 export interface Category {
   id: string;
   _id?: string;
@@ -139,6 +148,12 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     window.location.replace('/admin/login');
   }
 
+  if (response.status === 413) {
+    throw new Error(
+      'Image payload was too large for the server (HTTP 413). Please try uploading smaller or fewer photos at once.'
+    );
+  }
+
   const json: ApiResponse<T> = await response.json().catch(() => ({
     success: false,
     data: null as any,
@@ -168,6 +183,11 @@ export const api = {
     request<{ updated: boolean; email: string }>('/admin/change-password', {
       method: 'POST',
       body: JSON.stringify({ currentPassword, newPassword }),
+    }),
+  getCloudinarySignature: (folder: string = 'lakhalaj_marble') =>
+    request<CloudinarySignatureResponse>('/admin/cloudinary-signature', {
+      method: 'POST',
+      body: JSON.stringify({ folder }),
     }),
 
   // --- Categories ---
@@ -214,6 +234,15 @@ export const api = {
     }>(`/categories/${encodeURIComponent(id)}/photos`, {
       method: 'POST',
       body: formData,
+    }),
+  addCategoryPhotoUrls: (id: string, imageUrls: string[]) =>
+    request<{
+      category: Category;
+      photos: Array<{ url: string; label: string; source: 'category' | 'product' | 'cover' }>;
+      uploadedUrls: string[];
+    }>(`/categories/${encodeURIComponent(id)}/photos`, {
+      method: 'POST',
+      body: JSON.stringify({ imageUrls }),
     }),
   deleteCategoryPhoto: (id: string, imageUrl: string) =>
     request<{

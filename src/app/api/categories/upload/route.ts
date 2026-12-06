@@ -4,6 +4,7 @@ import { uploadImageFile } from '@/lib/cloudinary';
 import { apiError, apiSuccess } from '@/lib/apiHelpers';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
   const auth = await requireAdmin(req);

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import api, { Category } from '@/api/client';
 import { formatBilingualCategory } from '@/lib/hindiCategories';
+import { uploadImagesBatch } from '@/lib/imageUpload';
 import Toast from '@/components/Toast';
 import Icon from '@/components/Icon';
 
@@ -27,6 +28,7 @@ export default function AdminPhotosPage() {
 
   const [stagedFiles, setStagedFiles] = useState<StagedFile[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgressText, setUploadProgressText] = useState('');
   const [deletingUrl, setDeletingUrl] = useState<string | null>(null);
   const [zoomPhoto, setZoomPhoto] = useState<CategoryPhotoEntry | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(
@@ -101,23 +103,67 @@ export default function AdminPhotosPage() {
 
   const handleUpload = async () => {
     if (!selectedCatId || stagedFiles.length === 0) return;
+    const currentCat = categories.find((c) => c.id === selectedCatId);
+    const safeSlug = String(currentCat?.slug || 'gallery').replace(/[^a-z0-9_-]/gi, '') || 'gallery';
+    const folder = `lakhalaj_marble/categories/${safeSlug}`;
+
     setUploading(true);
+    setUploadProgressText(`Optimizing & uploading 0/${stagedFiles.length}...`);
     try {
-      const fd = new FormData();
-      stagedFiles.forEach((s) => fd.append('images', s.file));
-      const res = await api.uploadCategoryPhotos(selectedCatId, fd);
-      stagedFiles.forEach((s) => URL.revokeObjectURL(s.previewUrl));
-      setStagedFiles([]);
+      const { uploaded, failed } = await uploadImagesBatch(
+        stagedFiles.map((s) => s.file),
+        {
+          folder,
+          fallbackTarget: 'category',
+          concurrency: 3,
+          onProgress: ({ completed, total }) => {
+            setUploadProgressText(`Uploading ${completed}/${total}...`);
+          },
+        }
+      );
+
+      if (uploaded.length === 0) {
+        throw new Error(failed[0]?.reason || 'Failed to upload photos');
+      }
+
+      setUploadProgressText('Saving to database...');
+      const res = await api.addCategoryPhotoUrls(
+        selectedCatId,
+        uploaded.map((u) => u.url)
+      );
+
+      const failedNames = new Set(failed.map((f) => f.fileName));
+      setStagedFiles((prev) => {
+        const remaining: StagedFile[] = [];
+        prev.forEach((s) => {
+          if (failedNames.has(s.file.name)) {
+            remaining.push(s);
+          } else {
+            URL.revokeObjectURL(s.previewUrl);
+          }
+        });
+        return remaining;
+      });
+
       setPhotos(res.photos || []);
       await loadCategories();
-      showToast(
-        `${res.uploadedUrls.length} photo${res.uploadedUrls.length > 1 ? 's' : ''} uploaded permanently!`,
-        'success'
-      );
+
+      if (failed.length > 0) {
+        showToast(
+          `${uploaded.length} photo(s) saved! ${failed.length} failed (${failed[0].reason}) — kept selected for retry.`,
+          'info'
+        );
+      } else {
+        showToast(
+          `${uploaded.length} photo${uploaded.length > 1 ? 's' : ''} uploaded & published permanently!`,
+          'success'
+        );
+      }
     } catch (err: any) {
       showToast(err?.message || 'Failed to upload photos', 'error');
     } finally {
       setUploading(false);
+      setUploadProgressText('');
     }
   };
 
@@ -257,7 +303,7 @@ export default function AdminPhotosPage() {
                     <Icon name="check_circle" size={18} />
                     <span>
                       {uploading
-                        ? `Uploading ${stagedFiles.length}...`
+                        ? uploadProgressText || `Uploading ${stagedFiles.length}...`
                         : `Upload ${stagedFiles.length} Photo${stagedFiles.length > 1 ? 's' : ''}`}
                     </span>
                   </button>

@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import DataService from '@/lib/dataService';
 import { requireAdmin } from '@/lib/auth';
 import { apiError, apiSuccess, isSafeUrl } from '@/lib/apiHelpers';
@@ -33,6 +34,7 @@ export async function PUT(req: NextRequest) {
     }
 
     const updated = await DataService.updateShopSettings(body);
+    revalidatePath('/', 'layout');
     return apiSuccess(updated, 'Shop settings updated successfully');
   } catch (err: any) {
     return apiError(err?.message || 'Failed to update shop settings', 400);

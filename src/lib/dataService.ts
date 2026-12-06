@@ -388,8 +388,8 @@ function writeLocalDB(data: LocalDBData) {
   }
 }
 
-async function ensureReady() {
-  await connectDB();
+async function ensureReady(forceRetry = false) {
+  await connectDB(forceRetry);
   if (isDbConnected() && !globalThis.__lakhalajSeeded) {
     globalThis.__lakhalajSeeded = true;
     try {
@@ -420,6 +420,29 @@ async function ensureReady() {
       console.warn('MongoDB initial seed check skipped:', err?.message);
     }
   }
+}
+
+/**
+ * Ensures write operations always persist to MongoDB on serverless production (Vercel)
+ * instead of silently saving into ephemeral single-instance lambda memory where
+ * changes appear in Admin but disappear from the Public Website or after refresh.
+ */
+async function ensureWritableReady() {
+  await ensureReady(true);
+  if (process.env.VERCEL && !isDbConnected()) {
+    throw new Error(
+      'Database connection unavailable. Changes cannot be saved to ephemeral serverless memory. Please verify MONGODB_URI and MongoDB Atlas Network Access (allow 0.0.0.0/0).'
+    );
+  }
+}
+
+function buildSafeSlug(name: string, fallbackSuffix?: string): string {
+  const base = String(name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '');
+  if (base) return base;
+  return `cat-${fallbackSuffix || Date.now()}`;
 }
 
 export class DataService {
@@ -640,7 +663,7 @@ export class DataService {
   }
 
   static async addCategoryImages(idOrSlug: string, newUrls: string[]): Promise<any | null> {
-    await ensureReady();
+    await ensureWritableReady();
     const cleaned = newUrls
       .filter((u) => typeof u === 'string' && u.trim().length > 0)
       .map((u) => u.trim());
@@ -703,7 +726,7 @@ export class DataService {
   }
 
   static async removeCategoryImage(idOrSlug: string, imageUrl: string): Promise<any | null> {
-    await ensureReady();
+    await ensureWritableReady();
     const targetUrl = String(imageUrl || '').trim();
     if (!targetUrl) return this.getCategoryById(idOrSlug);
 
@@ -835,12 +858,9 @@ export class DataService {
     cloudinaryPublicId?: string;
     order?: number;
   }): Promise<any> {
-    await ensureReady();
+    await ensureWritableReady();
     const trimmedName = data.name.trim();
-    const slug = trimmedName
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)+/g, '');
+    let slug = buildSafeSlug(trimmedName);
     const resolvedHi = getHindiCategoryName(trimmedName, data.nameHi);
 
     if (isDbConnected()) {
@@ -850,33 +870,51 @@ export class DataService {
       if (existing) {
         throw new Error(`Category "${trimmedName}" already exists.`);
       }
+      const slugTaken = await CategoryModel.findOne({ slug }).lean();
+      if (slugTaken) {
+        slug = `${slug}-${Date.now().toString(36)}`;
+      }
+      const cover = data.coverImage?.trim() || '';
       const doc = await CategoryModel.create({
         name: trimmedName,
         nameHi: resolvedHi,
         slug,
         description: data.description?.trim() || '',
-        coverImage: data.coverImage?.trim() || '',
+        coverImage: cover,
+        images: [],
         cloudinaryPublicId: data.cloudinaryPublicId || '',
         order: Number(data.order) || 0,
         isActive: true,
       });
       const obj = doc.toObject();
-      return { ...obj, _id: doc._id.toString(), id: doc._id.toString(), productCount: 0 };
+      return {
+        ...obj,
+        _id: doc._id.toString(),
+        id: doc._id.toString(),
+        images: Array.isArray(obj.images) ? obj.images : [],
+        productCount: 0,
+        photoCount: cover ? 1 : 0,
+      };
     }
 
     const db = readLocalDB();
     if (db.categories.some((c) => c.name.toLowerCase() === trimmedName.toLowerCase())) {
       throw new Error(`Category "${trimmedName}" already exists.`);
     }
+    if (db.categories.some((c) => c.slug && c.slug.toLowerCase() === slug.toLowerCase())) {
+      slug = `${slug}-${Date.now().toString(36)}`;
+    }
     const id = `cat_${Date.now()}`;
+    const cover = data.coverImage?.trim() || '';
     const created = {
       _id: id,
       id,
       name: trimmedName,
       nameHi: resolvedHi,
-      slug: slug || id,
+      slug,
       description: data.description?.trim() || '',
-      coverImage: data.coverImage?.trim() || '',
+      coverImage: cover,
+      images: [] as string[],
       cloudinaryPublicId: data.cloudinaryPublicId || '',
       order: Number(data.order) || 0,
       isActive: true,
@@ -885,7 +923,7 @@ export class DataService {
     };
     db.categories.push(created);
     writeLocalDB(db);
-    return { ...created, productCount: 0 };
+    return { ...created, productCount: 0, photoCount: cover ? 1 : 0 };
   }
 
   static async updateCategory(
@@ -900,7 +938,7 @@ export class DataService {
       isActive?: boolean;
     }
   ): Promise<any | null> {
-    await ensureReady();
+    await ensureWritableReady();
 
     if (isDbConnected()) {
       let existing: any = null;
@@ -997,7 +1035,7 @@ export class DataService {
     id: string,
     options: { photoAction?: 'move' | 'delete'; targetCategoryId?: string } = {}
   ): Promise<{ success: boolean; reallocatedCount: number; deletedPhotosCount: number; removedUrls: string[] }> {
-    await ensureReady();
+    await ensureWritableReady();
     const photoAction = options.photoAction === 'delete' ? 'delete' : 'move';
     const targetCategoryId = options.targetCategoryId?.trim() || '';
 
@@ -1359,7 +1397,7 @@ export class DataService {
   }
 
   static async createProduct(data: Partial<IProduct>): Promise<any> {
-    await ensureReady();
+    await ensureWritableReady();
     let categoryName = data.categoryName || '';
     let categoryId = data.category || '';
 
@@ -1425,7 +1463,7 @@ export class DataService {
   }
 
   static async updateProduct(id: string, data: Partial<IProduct>): Promise<any | null> {
-    await ensureReady();
+    await ensureWritableReady();
 
     const safeUpdate: Record<string, any> = {};
     if (data.title !== undefined) safeUpdate.title = String(data.title).trim();
@@ -1488,7 +1526,7 @@ export class DataService {
   }
 
   static async deleteProduct(id: string): Promise<any | null> {
-    await ensureReady();
+    await ensureWritableReady();
 
     if (isDbConnected()) {
       if (!id.match(/^[0-9a-fA-F]{24}$/)) return null;
@@ -1615,7 +1653,7 @@ export class DataService {
   }
 
   static async updateShopSettings(data: any): Promise<any> {
-    await ensureReady();
+    await ensureWritableReady();
 
     const allowedStringFields = [
       'shopName',

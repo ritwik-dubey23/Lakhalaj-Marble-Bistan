@@ -1,10 +1,12 @@
 import { NextRequest } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import DataService from '@/lib/dataService';
 import { requireAdmin } from '@/lib/auth';
 import { uploadImageFile } from '@/lib/cloudinary';
 import { apiError, apiSuccess, isSafeUrl } from '@/lib/apiHelpers';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export async function GET(req: NextRequest) {
   try {
@@ -157,6 +159,7 @@ export async function POST(req: NextRequest) {
       isFeatured,
     });
 
+    revalidatePath('/', 'layout');
     return apiSuccess(created, 'Product created successfully', 201);
   } catch (err: any) {
     return apiError(err?.message || 'Failed to create product', 400);

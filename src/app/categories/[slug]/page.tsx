@@ -4,6 +4,7 @@ import DataService from '@/lib/dataService';
 import CategoryDetailClient from '@/components/CategoryDetailClient';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;

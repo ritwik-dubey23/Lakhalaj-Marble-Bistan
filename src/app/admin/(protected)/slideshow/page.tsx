@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import api, { ShopSettings, SlideshowItem } from '@/api/client';
+import { uploadImagesBatch, uploadSingleImageSmart } from '@/lib/imageUpload';
 import Toast from '@/components/Toast';
 import Icon from '@/components/Icon';
 
@@ -66,26 +67,32 @@ export default function AdminSlideshowPage() {
 
     setUploadingNew(true);
     try {
-      const addedSlides: SlideshowItem[] = [];
-      for (const file of Array.from(files)) {
-        const fd = new FormData();
-        fd.append('image', file);
-        const uploaded = await api.uploadCategoryCover(fd);
-        addedSlides.push({
-          url: uploaded.url,
-          alt: settings?.shopName || 'लखलाज मार्बल शोरूम',
-          title: 'Showroom View / शोरूम व्यू',
-          description: '',
-          enabled: true,
-          order: slides.length + addedSlides.length,
-          cloudinaryPublicId: uploaded.publicId || '',
-        });
+      const { uploaded, failed } = await uploadImagesBatch(Array.from(files), {
+        folder: 'lakhalaj_marble/slideshow',
+        fallbackTarget: 'category',
+        concurrency: 3,
+      });
+
+      if (uploaded.length === 0) {
+        throw new Error(failed[0]?.reason || 'Failed to upload slideshow image');
       }
+
+      const addedSlides: SlideshowItem[] = uploaded.map((item, idx) => ({
+        url: item.url,
+        alt: settings?.shopName || 'लखलाज मार्बल शोरूम',
+        title: 'Showroom View / शोरूम व्यू',
+        description: '',
+        enabled: true,
+        order: slides.length + idx,
+        cloudinaryPublicId: item.publicId || '',
+      }));
 
       const nextSlides = [...slides, ...addedSlides].map((s, idx) => ({ ...s, order: idx }));
       setSlides(nextSlides);
       showToast(
-        `${addedSlides.length} slide image${addedSlides.length > 1 ? 's' : ''} uploaded! Click "Save & Publish Slideshow" to update the homepage.`,
+        `${addedSlides.length} slide image${addedSlides.length > 1 ? 's' : ''} uploaded!${
+          failed.length > 0 ? ` (${failed.length} failed)` : ''
+        } Click "Save & Publish Slideshow" to update the homepage.`,
         'info'
       );
     } catch (err: any) {
@@ -108,9 +115,10 @@ export default function AdminSlideshowPage() {
 
     setReplacingIndex(targetIdx);
     try {
-      const fd = new FormData();
-      fd.append('image', file);
-      const uploaded = await api.uploadCategoryCover(fd);
+      const uploaded = await uploadSingleImageSmart(file, {
+        folder: 'lakhalaj_marble/slideshow',
+        fallbackTarget: 'category',
+      });
       setSlides((prev) =>
         prev.map((s, idx) =>
           idx === targetIdx

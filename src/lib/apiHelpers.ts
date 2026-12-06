@@ -1,5 +1,11 @@
 import { NextResponse } from 'next/server';
 
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+  Pragma: 'no-cache',
+  Expires: '0',
+};
+
 export function apiSuccess<T>(
   data: T,
   message = 'Success',
@@ -14,7 +20,7 @@ export function apiSuccess<T>(
   if (pagination) {
     body.pagination = pagination;
   }
-  return NextResponse.json(body, { status });
+  return NextResponse.json(body, { status, headers: NO_STORE_HEADERS });
 }
 
 export function apiError(message: string, status = 500, error?: string) {
@@ -24,7 +30,7 @@ export function apiError(message: string, status = 500, error?: string) {
       message,
       error: error || message,
     },
-    { status }
+    { status, headers: NO_STORE_HEADERS }
   );
 }
 
